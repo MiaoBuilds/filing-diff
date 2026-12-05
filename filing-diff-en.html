@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<!-- MiaoBuilds · Tool No.004 Filing Diff v1.1 · miaobuilds.com -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Filing Diff · Tool No.004: Two Periods of a Filing, Redlined</title>
+<style>
+:root{--navy:#0f3d3e;--gold:#c9a227;--ink:#1c2333;--mut:#5b6478;--line:#d9dce6;--bg:#f6f6f4;--card:#fff;--red:#c0392b;--redbg:#fdecea;--grn:#1e7d46;--grnbg:#e8f5ee;--gry:#8a8f9c;--grybg:#eef0f4;--del:#c0392b;--ins:#1e7d46}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+header{background:var(--navy);color:#fff;padding:26px 18px 20px;text-align:center}
+header .no{color:var(--gold);font-size:13px;letter-spacing:.35em}
+header h1{margin:6px 0 4px;font-size:27px;letter-spacing:.12em}
+header p{margin:0;color:#c8cede;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:18px 14px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+label.fl{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;line-height:1.6;resize:vertical;font-family:inherit}
+input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer;background:var(--navy);color:#fff}
+button.gold{background:var(--gold);color:var(--navy);font-weight:700}
+button.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+button.sm{padding:4px 10px;font-size:12px}
+button.tab{background:#fff;color:var(--navy);border:1px solid var(--navy);padding:6px 14px;font-size:13.5px}
+button.tab.on{background:var(--navy);color:#fff}
+.note{font-size:13px;color:var(--mut)}
+.banner{border-radius:10px;padding:13px 16px;font-size:15px;margin-bottom:14px;display:none}
+.banner.show{display:block}
+.banner.grey{background:var(--grybg);color:#444a58;border:1px solid var(--line)}
+.banner.navy{background:var(--navy);color:#fff}
+.banner .big{font-size:17px;font-weight:700}
+h2.sec{font-size:17px;margin:20px 0 8px;color:var(--navy)}
+h2.sec .cnt{color:var(--mut);font-size:13px;font-weight:400}
+.pair{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.pair .who{font-size:12px;color:var(--mut);margin-bottom:4px}
+.pair .old,.pair .new{font-size:14px;padding:2px 0}
+.pair .tag{display:inline-block;font-size:11px;border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.pair .nums{font-size:12.5px;color:#7a5b00;margin-top:2px}
+.tag.num{background:#fdf3d7;color:#7a5b00;border:1px solid var(--gold)}
+.tag.gone{background:var(--redbg);color:var(--red)}
+.tag.new{background:var(--grnbg);color:var(--grn)}
+.tag.moved{background:#e7e9fb;color:#3a3f8f;border:1px solid #b9bdf0}
+del{background:#fbd9d3;text-decoration:line-through;border-radius:3px;padding:0 1px}
+ins{background:#cdeeda;text-decoration:none;border-radius:3px;padding:0 1px}
+.sent{border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:7px;background:#fff;font-size:14px}
+.sent .who{font-size:12px;color:var(--mut)}
+.hidden{display:none}
+footer{max-width:860px;margin:0 auto;padding:0 14px 26px;color:var(--mut);font-size:12.5px;text-align:center}
+/* Filing Diff additions */
+.ov{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:10px}
+.ov .stat{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+.ov .stat .n{font-size:24px;font-weight:700;color:var(--navy);line-height:1.2}
+.ov .stat .l{font-size:12px;color:var(--mut)}
+.ov .stat.numstat{border-color:var(--gold);cursor:pointer;background:#fffdf4}
+.ov .stat.small .n{font-size:18px;padding-top:5px}
+.distbar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:2px 0 6px;background:var(--grybg)}
+.distseg{height:100%;cursor:pointer;min-width:3px}
+.distseg:hover{opacity:.75}
+.distlegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px}
+.distleg{font-size:12px;color:#444a58;cursor:pointer}
+.distleg .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.ctl .sp{flex:1}
+.navct{font-size:13px;color:var(--mut);min-width:52px;text-align:center}
+.rl-sec{font-size:15px;font-weight:700;color:var(--navy);margin:18px 0 6px;border-bottom:2px solid var(--gold);padding-bottom:3px}
+.rl-para{font-size:14.5px;margin:0 0 10px}
+.rl-new{background:var(--grnbg);border-radius:3px}
+.rl-goneblock{display:block;background:var(--redbg);border-left:3px solid var(--red);border-radius:4px;padding:6px 10px;margin:8px 0;font-size:14px;color:#7c2d23;text-decoration:line-through}
+.rl-goneblock .glab{display:block;text-decoration:none;font-size:11px;color:var(--red);font-weight:700;letter-spacing:.08em}
+a.anchor{font-size:11px;color:var(--navy);text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;background:#fff;cursor:pointer}
+.chg.cur{outline:2px solid var(--gold);outline-offset:2px;border-radius:3px}
+.onlychg .para-nochg{display:none}
+details.drawer{border:1px solid var(--line);border-radius:8px;background:var(--grybg);padding:10px 12px;margin-top:14px}
+details.drawer summary{cursor:pointer;font-size:14px;color:#444a58;font-weight:600}
+details.drawer .bitem{font-size:13.5px;color:#555c6e;padding:6px 0;border-bottom:1px dashed var(--line)}
+details.drawer .bitem:last-child{border-bottom:0}
+details.drawer .why{font-size:12px;color:var(--gry)}
+</style>
+</head>
+<body>
+<header>
+<div class="no">MIAOBUILDS · No.004</div>
+<h1>Filing Diff</h1>
+<p>Paste two periods of the same filing section. Every change in the wording, redlined sentence by sentence</p>
+</header>
+<main>
+<div class="card">
+<label class="fl">Title (company name, optional)</label>
+<input type="text" id="title" placeholder="e.g. NorthPeak 10-K FY2024 vs FY2025, Item 1A">
+<div style="height:10px"></div>
+<div class="grid2">
+<div><label class="fl">Left · Earlier filing (e.g. last year's 10-K section)</label><textarea id="ta" placeholder="Paste the earlier period's filing section (English)"></textarea></div>
+<div><label class="fl">Right · This filing (left side only = single mode: sentence list)</label><textarea id="tb" placeholder="Paste this period's filing section"></textarea></div>
+</div>
+<div style="height:12px"></div>
+<div class="row">
+<button class="gold" id="go">Compare</button>
+<button class="ghost" id="demo">Load demo</button>
+<button class="ghost" id="clear">Clear</button>
+</div>
+<p class="note">Runs locally. No network, no upload. Deterministic alignment, not AI: the same input always gives the same output. The number rule: page numbers, Item numbers, table numbers — and bare years and fiscal-year labels — are noise; percentages, dollar amounts, durations and counts are signal, extracted by type, so a number change is shown as the values that moved (31% &#8594; 38%). Any sentence still carrying a signal number after the noise is stripped sits in the number group. A sentence that only moved to another section is listed as moved, not counted as a change. Filing boilerplate is set aside in a grey drawer, with the reason stated, and never enters the four groups. Tables are read as plain text, not parsed.</p>
+</div>
+<div class="banner" id="banner"></div>
+<div id="ovwrap" class="hidden">
+<div class="ov" id="ov"></div>
+<div id="dist"></div>
+<div class="ctl">
+<button class="tab on" id="tab-redline">Redline view</button>
+<button class="tab" id="tab-audit">Audit view</button>
+<span class="sp"></span>
+<button class="sm ghost" id="prevchg">&#8593; Prev change</button>
+<span class="navct" id="navct">–</span>
+<button class="sm ghost" id="nextchg">Next change &#8595;</button>
+<label class="note"><input type="checkbox" id="onlychg"> Only paragraphs with changes</label>
+</div>
+<p class="note" style="margin:0 0 6px">Change navigation works in the Redline view. Press <b>J</b> / <b>K</b> to move between changes. The &#167; link on a changed sentence jumps to its entry in the Audit view; entries in the Audit view link back to the Redline. Click a segment of the section bar to jump to that section.</p>
+</div>
+<div id="out"></div>
+<div class="card hidden" id="sumcard">
+<div class="row" style="justify-content:space-between"><strong>Comparison summary</strong><button class="sm" id="copysum">Copy summary</button></div>
+<pre id="sumtext" style="white-space:pre-wrap;font-size:13.5px;margin:8px 0 0"></pre>
+</div>
+</main>
+<footer>MiaoBuilds · Building small tools with AI, in public<br>Filing Diff v1.1 · A single local file · No network · No upload</footer>
+<script>
+"use strict";
+/* ============ Core logic (DOM-independent) ============ */
+var ABBR=["U.S.","U.K.","U.S.C.","e.g.","i.e.","Mr.","Mrs.","Ms.","Dr.","St.","Inc.","Corp.","Ltd.","Co.","vs.","No.","Nos.","approx."];
+function splitSentences(text){
+  var raw=String(text||"");
+  ABBR.forEach(function(a){ var rx=new RegExp(a.replace(/\./g,"\\."),"gi"); raw=raw.replace(rx,function(m){return m.replace(/\./g,"\uE000");}); });
+  var t=raw.replace(/\s+/g," ").trim(); if(!t) return [];
+  var out=[],cur="";
+  for(var i=0;i<t.length;i++){
+    var ch=t[i]; cur+=ch;
+    if(".!?".indexOf(ch)>=0){
+      var prev=t[i-1]||"", next=t[i+1]||"";
+      if(ch==="."&&/\d/.test(prev)&&/\d/.test(next)) continue;
+      if(ch==="."&&/[A-Z]/.test(prev)&&(i<2||t[i-2]===" "||t[i-2]===".")) continue;
+      var j=i+1; while(j<t.length&&t[j]===" ") j++;
+      if(j>=t.length||/[A-Z"'(]/.test(t[j])){ out.push(cur.trim()); cur=""; i=j-1; }
+    }
+  }
+  if(cur.trim()) out.push(cur.trim());
+  return out.filter(function(s){return s.length>0;}).map(function(s){return s.replace(/\uE000/g,".");});
+}
+function isItemHeading(line){ return /^item\s+\d+[a-z]?\b/i.test(line); }
+function isCapsHeading(line){ return line.length<=80 && /[A-Z]/.test(line) && line===line.toUpperCase() && !/[.!?]$/.test(line) && /[A-Z]{3,}/.test(line); }
+function parseDocument(text){
+  var lines=String(text||"").split(/\r?\n/);
+  var sections=[],curSec=null,buf=[];
+  function ensureSec(name){
+    if(curSec&&curSec.name===name) return;
+    curSec={name:name,paras:[]}; sections.push(curSec);
+  }
+  function flush(){
+    if(!buf.length) return;
+    var txt=buf.join(" "); buf=[];
+    var sents=splitSentences(txt);
+    if(!sents.length) return;
+    curSec.paras.push({sentences:sents.map(function(s){return {text:s};})});
+  }
+  ensureSec("Document");
+  lines.forEach(function(raw){
+    var line=raw.trim();
+    if(!line){ flush(); return; }
+    if(isItemHeading(line)||isCapsHeading(line)){ flush(); ensureSec(line.replace(/\s+/g," ")); return; }
+    buf.push(line);
+  });
+  flush();
+  var flat=[],pi=0;
+  sections.forEach(function(sec){
+    sec.paras.forEach(function(p){
+      p.index=pi++; p.section=sec.name;
+      p.sentences.forEach(function(s){ s.section=sec.name; s.para=p; flat.push(s); });
+    });
+  });
+  return {sections:sections,sentences:flat};
+}
+/* Similarity (v1.1): unigram + bigram multiset Dice, 0.6 / 0.4 — word-order and
+   word-frequency sensitive, replacing the v1 set Jaccard. Dice runs higher than
+   Jaccard for the same pair, so thresholds were recalibrated (see compareFilings):
+   paragraph 0.30 -> 0.35; sentence and cross-section bars keep their numbers
+   (0.45 / 0.72) but are now measured in Dice, the stricter metric. */
+function toks(s){ return String(s).toLowerCase().match(/[a-z0-9]+/g)||[]; }
+function diceArrays(A,B){
+  if(!A.length&&!B.length) return 1;
+  if(!A.length||!B.length) return 0;
+  function counts(arr){ var m={}; for(var i=0;i<arr.length;i++) m[arr[i]]=(m[arr[i]]||0)+1; return m; }
+  var mA=counts(A),overlap=0;
+  B.forEach(function(t){ if(mA[t]>0){ overlap++; mA[t]--; } });
+  var uni=2*overlap/(A.length+B.length);
+  if(A.length<2||B.length<2) return uni;
+  function bigrams(arr){ var out=[]; for(var i=0;i<arr.length-1;i++) out.push(arr[i]+" "+arr[i+1]); return out; }
+  var bA=bigrams(A),bB=bigrams(B),mB=counts(bA),bo=0;
+  bB.forEach(function(t){ if(mB[t]>0){ bo++; mB[t]--; } });
+  var bi=2*bo/(bA.length+bB.length);
+  return 0.6*uni+0.4*bi;
+}
+function sim(a,b){ return diceArrays(a,b); }
+function normText(s){ return String(s).toLowerCase().replace(/\s+/g," ").replace(/[.!?]+$/,"").trim(); }
+function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"doc"; }
+/* Number rule (v1.1): typed extraction, adopted from the comparison build.
+   Page numbers, Item numbers, table numbers, form numbers, calendar dates and
+   bare years / fiscal-year labels are noise. Percentages, amounts, durations and
+   counts are signal. Values like "31%" are captured with negative lookarounds
+   instead of \b, which fails after %. Extracted values carry their type, so a
+   number change can be reported as the values that moved (31% -> 38%). */
+var MONTHS="January|February|March|April|May|June|July|August|September|October|November|December";
+function extractSignalNumbers(text){
+  var raw=String(text||"");
+  if(/^\s*[\d\s.,\/-]+$/.test(raw)) return []; /* a bare page-number line */
+  var t=raw
+    .replace(/\b(?:Pages?|p\.|pp\.)\s*\d+(?:\s*[-\u2013]\s*\d+)?/gi," ")
+    .replace(/\bItem\s+\d+[A-Za-z]?\b/gi," ")
+    .replace(/\b(?:Table|Notes?|Part|Section|Sec\.|Exhibit|Schedule|Article|Footnote)\s+[0-9IVX]+(?:[.\-][0-9A-Za-z]+)*/gi," ")
+    .replace(/\b(?:Form\s+)?(?:10-K|10-Q|8-K|20-F|6-K|S-1|S-3|S-4|DEF\s*14A)\b/gi," ")
+    .replace(new RegExp("\\b(?:"+MONTHS+")\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,\\s*(?:19|20)\\d{2})?\\b","gi")," ")
+    .replace(/\b(?:19|20)\d{2}\b/g," "); /* bare calendar / fiscal years: noise (Transcript Diff rule) */
+  var signals=[],ranges=[];
+  function collect(re,kind){
+    re.lastIndex=0; var mm;
+    while((mm=re.exec(t))!==null){
+      var st=mm.index,en=st+mm[0].length;
+      var ov=ranges.some(function(r){ return !(en<=r[0]||st>=r[1]); });
+      if(!ov){ ranges.push([st,en]); signals.push({value:mm[0].trim(),kind:kind}); }
+      if(mm[0].length===0) re.lastIndex++;
+    }
+  }
+  collect(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?\s*(?:%|percent|percentage\s+points?|bps|basis\s+points?)(?![A-Za-z0-9])/gi,"percent");
+  collect(/(?<![A-Za-z0-9])(?:\$|USD\s*|EUR\s*|\u00A3)\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:thousand|million|billion|trillion|[KMBT]))?(?![A-Za-z0-9])/gi,"amount");
+  collect(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?\s*(?:days?|weeks?|months?|quarters?|years?|hours?)(?![A-Za-z0-9])/gi,"duration");
+  collect(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?(?![A-Za-z0-9])/g,"count");
+  return signals;
+}
+function hasSignalNumber(s){ return extractSignalNumbers(s).length>0; }
+function numValKey(v){ return String(v).toLowerCase().replace(/[,\s]+/g,""); }
+function numChanges(aNums,bNums){
+  var kinds=[],byKind={};
+  function add(list,side){ list.forEach(function(n){ if(!byKind[n.kind]){ byKind[n.kind]={a:[],b:[]}; kinds.push(n.kind); } byKind[n.kind][side].push(n.value); }); }
+  add(aNums,"a"); add(bNums,"b");
+  var out=[];
+  kinds.forEach(function(k){
+    var A=byKind[k].a,B=byKind[k].b,len=Math.max(A.length,B.length);
+    for(var i=0;i<len;i++){
+      var x=A[i],y=B[i];
+      if(x===undefined) out.push({kind:k,from:null,to:y});
+      else if(y===undefined) out.push({kind:k,from:x,to:null});
+      else if(numValKey(x)!==numValKey(y)) out.push({kind:k,from:x,to:y});
+    }
+  });
+  return out;
+}
+function numChangeText(list){ return list.map(function(c){ return (c.from?c.from:"\u2014")+" \u2192 "+(c.to?c.to:"\u2014"); }).join(", "); }
+/* Filing boilerplate pattern library: matched sentences are set aside, with the reason. */
+var BOILER=[
+  {re:/forward-looking statements/i,why:"forward-looking statements notice"},
+  {re:/safe harbor/i,why:"safe-harbor statement"},
+  {re:/incorporated by reference/i,why:"incorporation by reference"},
+  {re:/no obligation to (update|revise|publicly release)/i,why:"no-obligation-to-update clause"},
+  {re:/undue reliance/i,why:"do-not-rely cautionary language"},
+  {re:/you should (read|carefully (read|review|consider))/i,why:"read-the-document instruction"},
+  {re:/actual results (could|may|might) differ materially/i,why:"cautionary statement on forward-looking language"},
+  {re:/available on (the sec|our) website/i,why:"document availability notice"},
+  {re:/commission file number/i,why:"cover-page administrative line"}
+];
+function boilerReason(s){ for(var i=0;i<BOILER.length;i++){ if(BOILER[i].re.test(s)) return BOILER[i].why; } return null; }
+/* Cross-reference / fiscal-year rule (v1.1, narrowed): a PAIR goes to the drawer
+   only when BOTH sides are pure cross-reference sentences — nothing left after
+   references, forms, dates and years are stripped but filing filler words — and
+   the two sides are identical once references and years are normalised. A
+   substantive sentence that merely contains "Note 12" is never pure, so it can
+   never be swallowed by this rule. */
+var XREF_FILLER={see:1,refer:1,ref:1,form:1,date:1,year:1,to:1,our:1,the:1,a:1,an:1,and:1,or:1,in:1,of:1,on:1,for:1,additional:1,further:1,more:1,information:1,discussion:1,details:1,described:1,consolidated:1,financial:1,statements:1,statement:1,annual:1,quarterly:1,report:1,fiscal:1,ended:1,ending:1,incorporated:1,by:1,reference:1,as:1,set:1,forth:1,contained:1,within:1,this:1,that:1,under:1,with:1,respect:1,regarding:1,also:1,current:1,proxy:1};
+function xrefStrip(s){
+  return String(s)
+    .replace(/\b(?:Note|Notes|Item|Table|Section|Exhibit|Part)\s+[0-9IVX]+[A-Za-z]?(?:[.\-][0-9A-Za-z]+)*/gi," REF ")
+    .replace(/\b(?:Form\s+)?(?:10-K|10-Q|8-K|20-F|6-K|S-1|S-3|S-4|DEF\s*14A)\b/gi," FORM ")
+    .replace(new RegExp("\\b(?:"+MONTHS+")\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,\\s*(?:19|20)\\d{2})?\\b","gi")," DATE ")
+    .replace(/\b(?:19|20)\d{2}\b/g," YEAR ");
+}
+function isPureXref(s){
+  if(!/(?:\b(?:Note|Notes|Item|Table|Section|Exhibit)\s+[0-9A-Z]|\bconsolidated financial statements\b|\bForm\s+10-[KQ]\b)/i.test(s)) return false;
+  var words=xrefStrip(s).toLowerCase().match(/[a-z]+/g)||[];
+  if(!words.length) return false;
+  return words.every(function(w){ return XREF_FILLER[w]===1; });
+}
+function xrefNorm(s){ return xrefStrip(s).toLowerCase().replace(/\s+/g," ").replace(/[.!?]+$/,"").trim(); }
+function xrefPair(a,b){
+  if(!isPureXref(a)||!isPureXref(b)) return null;
+  if(xrefNorm(a)!==xrefNorm(b)) return null;
+  return "routine cross-reference / fiscal-year update";
+}
+function wordTokens(s){ return String(s).split(/\s+/).filter(function(x){return x.length;}); }
+function wnorm(w){ return w.toLowerCase().replace(/[^a-z0-9.%$]/g,""); }
+function wordDiff(a,b){
+  var A=wordTokens(a),B=wordTokens(b);
+  var an=A.map(wnorm),bn=B.map(wnorm);
+  var n=A.length,m=B.length,dp=[],i,j;
+  for(i=0;i<=n;i++){ dp.push(new Array(m+1).fill(0)); }
+  for(i=n-1;i>=0;i--) for(j=0;j<m;j++){ dp[i][j]=an[i]===bn[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]); }
+  var oA=[],oB=[],x=0,y=0;
+  while(x<n&&y<m){
+    if(an[x]===bn[y]){ oA.push(A[x]); oB.push(B[y]); x++; y++; }
+    else if(dp[x+1][y]>=dp[x][y+1]){ oA.push("<del>"+A[x]+"</del>"); x++; }
+    else { oB.push("<ins>"+B[y]+"</ins>"); y++; }
+  }
+  while(x<n){ oA.push("<del>"+A[x]+"</del>"); x++; }
+  while(y<m){ oB.push("<ins>"+B[y]+"</ins>"); y++; }
+  return {oldHtml:oA.join(" "),newHtml:oB.join(" ")};
+}
+function wordDiffMerged(a,b){
+  var A=wordTokens(a),B=wordTokens(b);
+  var an=A.map(wnorm),bn=B.map(wnorm);
+  var n=A.length,m=B.length,dp=[],i,j;
+  for(i=0;i<=n;i++){ dp.push(new Array(m+1).fill(0)); }
+  for(i=n-1;i>=0;i--) for(j=0;j<m;j++){ dp[i][j]=an[i]===bn[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]); }
+  var out=[],x=0,y=0;
+  while(x<n&&y<m){
+    if(an[x]===bn[y]){ out.push(B[y]); x++; y++; }
+    else if(dp[x+1][y]>=dp[x][y+1]){ out.push("<del>"+A[x]+"</del>"); x++; }
+    else { out.push("<ins>"+B[y]+"</ins>"); y++; }
+  }
+  while(x<n){ out.push("<del>"+A[x]+"</del>"); x++; }
+  while(y<m){ out.push("<ins>"+B[y]+"</ins>"); y++; }
+  return out.join(" ");
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function diffHtml(a,b,merged){
+  var ea=esc(a),eb=esc(b);
+  return merged?wordDiffMerged(ea,eb):wordDiff(ea,eb);
+}
+function greedyPairs(listA,listB,thresh,scoreFn){
+  var cand=[];
+  for(var i=0;i<listA.length;i++) for(var j=0;j<listB.length;j++){
+    var sm=scoreFn(listA[i],listB[j]);
+    if(sm>=thresh) cand.push({a:listA[i],b:listB[j],sm:sm});
+  }
+  cand.sort(function(x,y){ return y.sm-x.sm; });
+  var usedA=new Set(),usedB=new Set(),pairs=[];
+  cand.forEach(function(c){ if(usedA.has(c.a)||usedB.has(c.b)) return; usedA.add(c.a); usedB.add(c.b); pairs.push(c); });
+  return pairs;
+}
+/* Order-preserving alignment (v1.1): DP sequence alignment over two sentence
+   lists. Pairs are monotonic by construction — a pair can never cross another —
+   so repetitive Risk Factors prose whose sentences swap order cannot cross-pair. */
+function alignOrdered(listA,listB,thresh,scoreFn){
+  var n=listA.length,m=listB.length,i,j;
+  var S=[];
+  for(i=0;i<n;i++){ S.push([]); for(j=0;j<m;j++) S[i].push(scoreFn(listA[i],listB[j])); }
+  var dp=[];
+  for(i=0;i<=n;i++) dp.push(new Array(m+1).fill(0));
+  for(i=n-1;i>=0;i--) for(j=m-1;j>=0;j--){
+    var best=Math.max(dp[i+1][j],dp[i][j+1]);
+    if(S[i][j]>=thresh) best=Math.max(best,S[i][j]+dp[i+1][j+1]);
+    dp[i][j]=best;
+  }
+  var pairs=[],x=0,y=0;
+  while(x<n&&y<m){
+    if(S[x][y]>=thresh&&dp[x][y]===S[x][y]+dp[x+1][y+1]){ pairs.push({a:listA[x],b:listB[y],sm:S[x][y]}); x++; y++; }
+    else if(dp[x+1][y]>=dp[x][y+1]) x++;
+    else y++;
+  }
+  return pairs;
+}
+function annotate(doc,prefix){
+  doc.sentences.forEach(function(s,i){
+    s.id=prefix+i; s.tk=toks(s.text); s.nums=extractSignalNumbers(s.text); s.num=s.nums.length>0; s.why=boilerReason(s.text);
+  });
+}
+function compareFilings(ta,tb){
+  var docA=parseDocument(ta),docB=parseDocument(tb);
+  annotate(docA,"a"); annotate(docB,"b");
+  if(!docA.sentences.length&&!docB.sentences.length) return {status:"empty"};
+  if(!docA.sentences.length||!docB.sentences.length){
+    var doc=docA.sentences.length?docA:docB;
+    var mainS=[],boilerS=[];
+    doc.sentences.forEach(function(s){ if(s.why) boilerS.push(s); else mainS.push(s); });
+    return {status:"single",doc:doc,sentences:mainS,boiler:boilerS,which:docA.sentences.length?"earlier":"current"};
+  }
+  /* Split boilerplate out of both documents; it never enters the four groups. */
+  function splitBoiler(doc){
+    var main=[],boiler=[];
+    doc.sentences.forEach(function(s){ if(s.why) boiler.push(s); else main.push(s); });
+    return {main:main,boiler:boiler};
+  }
+  var sA=splitBoiler(docA),sB=splitBoiler(docB);
+  var A=sA.main,B=sB.main;
+  /* Pair boilerplate sentences with each other so a tweak shows as one drawer entry. */
+  var boilerPairs=greedyPairs(sA.boiler,sB.boiler,0.45,function(x,y){ return sim(x.tk,y.tk); });
+  var boilerUsedA=new Set(),boilerUsedB=new Set(),drawer=[];
+  boilerPairs.forEach(function(p){ boilerUsedA.add(p.a); boilerUsedB.add(p.b); drawer.push({a:p.a,b:p.b,why:p.a.why||p.b.why,same:normText(p.a.text)===normText(p.b.text)}); });
+  sA.boiler.forEach(function(s){ if(!boilerUsedA.has(s)) drawer.push({a:s,b:null,why:s.why,same:false}); });
+  sB.boiler.forEach(function(s){ if(!boilerUsedB.has(s)) drawer.push({a:null,b:s,why:s.why,same:false}); });
+  /* Stage 1: coarse paragraph pairing (global, title-independent). */
+  function parasOf(list){
+    var seen=new Set(),out=[];
+    list.forEach(function(s){ if(!seen.has(s.para)){ seen.add(s.para); out.push(s.para); } });
+    out.forEach(function(p){ var tk=[]; p.sentences.forEach(function(s){ if(!s.why) tk=tk.concat(toks(s.text)); }); p._tk=tk; });
+    return out;
+  }
+  var paraPairs=greedyPairs(parasOf(A),parasOf(B),0.35,function(x,y){ return sim(x._tk,y._tk); });
+  var pairByA={},pairByB={},pairs=[];
+  function addPair(a,b,sm){
+    var p={a:a,b:b,sm:sm,moved:a.section!==b.section};
+    pairs.push(p); pairByA[a.id]=p; pairByB[b.id]=p;
+  }
+  /* Stage 2: order-preserving sentence alignment inside paired paragraphs. */
+  paraPairs.forEach(function(pp){
+    var inA=A.filter(function(s){ return s.para===pp.a; });
+    var inB=B.filter(function(s){ return s.para===pp.b; });
+    alignOrdered(inA,inB,0.45,function(x,y){ return sim(x.tk,y.tk); }).forEach(function(sp){ addPair(sp.a,sp.b,sp.sm); });
+  });
+  /* Stage 3: global re-pairing of leftovers; >= 0.72 (Dice), cross-section hits are "moved". */
+  var leftA=A.filter(function(s){ return !pairByA[s.id]; });
+  var leftB=B.filter(function(s){ return !pairByB[s.id]; });
+  greedyPairs(leftA,leftB,0.72,function(x,y){ return sim(x.tk,y.tk); }).forEach(function(sp){ addPair(sp.a,sp.b,sp.sm); });
+  /* Classify. A pair whose words are unchanged but whose section changed is
+     MOVED: shown in the redline, listed on its own in the audit view, and NOT
+     counted as a change. A pure cross-reference / fiscal-year pair goes to the
+     boilerplate drawer instead of Changed. */
+  var changed=[],gone=[],added=[],movedList=[],same=0;
+  pairs.forEach(function(p){
+    if(normText(p.a.text)===normText(p.b.text)){
+      if(p.moved){ p.kind="moved"; movedList.push(p); }
+      else { p.kind="same"; same++; }
+      return;
+    }
+    var xw=xrefPair(p.a.text,p.b.text);
+    if(xw){ p.kind="boiler"; drawer.push({a:p.a,b:p.b,why:xw,same:false}); return; }
+    p.kind="changed"; p.numChanges=numChanges(p.a.nums,p.b.nums); changed.push(p);
+  });
+  A.forEach(function(s){ if(!pairByA[s.id]) gone.push(s); });
+  B.forEach(function(s){ if(!pairByB[s.id]) added.push(s); });
+  changed.forEach(function(p,i){ p.auditId="audit-changed-"+i; });
+  movedList.forEach(function(p,i){ p.auditId="audit-moved-"+i; });
+  gone.forEach(function(s,i){ s.auditId="audit-gone-"+i; });
+  added.forEach(function(s,i){ s.auditId="audit-new-"+i; });
+  /* Number group (overlapping, as in Transcript Diff): any entry carrying a
+     signal number on either side. A number change is also a change. */
+  var numberGroup=[];
+  changed.forEach(function(p){ if(p.a.num||p.b.num) numberGroup.push({kind:"changed",pair:p}); });
+  gone.forEach(function(s){ if(s.num) numberGroup.push({kind:"gone",a:s}); });
+  added.forEach(function(s){ if(s.num) numberGroup.push({kind:"new",b:s}); });
+  numberGroup.forEach(function(e,i){ e.auditId="audit-num-"+i; });
+  /* One shared counts object: the overview band and both views all read these numbers. */
+  var counts={changed:changed.length,gone:gone.length,added:added.length,numbers:numberGroup.length,moved:movedList.length,same:same};
+  /* Change distribution by Item section (moved sentences count at their new section). */
+  var distMap={},distOrder=[];
+  function bump(sec){ if(!(sec in distMap)){ distMap[sec]=0; distOrder.push(sec); } distMap[sec]++; }
+  changed.forEach(function(p){ bump(p.b.section); });
+  movedList.forEach(function(p){ bump(p.b.section); });
+  gone.forEach(function(s){ bump(s.section); });
+  added.forEach(function(s){ bump(s.section); });
+  var distribution=distOrder.map(function(sec){ return {section:sec,count:distMap[sec],slug:slugify(sec)}; });
+  /* Redline model: the new document in original order, gone sentences reinserted at their anchor. */
+  var redline=buildRedline(docA,docB,pairByA,pairByB,gone);
+  return {status:"done",docA:docA,docB:docB,changed:changed,gone:gone,added:added,moved:movedList,numberGroup:numberGroup,counts:counts,distribution:distribution,drawer:drawer,redline:redline,same:same};
+}
+function buildRedline(docA,docB,pairByA,pairByB,gone){
+  var blocks=[];
+  docB.sections.forEach(function(sec){
+    sec.paras.forEach(function(p){
+      var items=[];
+      p.sentences.forEach(function(s){
+        if(s.why) return; /* boilerplate lives in the drawer */
+        var pr=pairByB[s.id];
+        if(!pr) items.push({type:"new",b:s,auditId:s.auditId});
+        else if(pr.kind==="boiler") return; /* cross-reference pair: drawer, not the redline */
+        else if(pr.kind==="same") items.push({type:"same",b:s});
+        else if(pr.kind==="moved") items.push({type:"moved",pair:pr,auditId:pr.auditId});
+        else items.push({type:"changed",pair:pr,auditId:pr.auditId});
+      });
+      if(items.length) blocks.push({section:sec.name,para:p,items:items,synthetic:false});
+    });
+  });
+  /* Group consecutive gone sentences from one old paragraph into one block. */
+  var gblocks=[];
+  gone.forEach(function(s){
+    var last=gblocks[gblocks.length-1];
+    if(last&&last.para===s.para) last.items.push(s);
+    else gblocks.push({para:s.para,section:s.section,items:[s]});
+  });
+  var flatA=docA.sentences;
+  gblocks.forEach(function(gb){
+    var firstIdx=flatA.indexOf(gb.items[0]);
+    var anchorB=null;
+    for(var i=firstIdx-1;i>=0;i--){
+      var cand=flatA[i];
+      if(cand.section!==gb.section) continue;
+      if(pairByA[cand.id]){ anchorB=pairByA[cand.id].b; break; }
+    }
+    var entry={type:"goneBlock",items:gb.items};
+    if(anchorB){
+      for(var bi=0;bi<blocks.length;bi++){
+        var idx=-1;
+        blocks[bi].items.forEach(function(it,j){ if(it.b===anchorB) idx=j; });
+        if(idx>=0){ blocks[bi].items.splice(idx+1,0,entry); return; }
+      }
+    }
+    for(var bj=0;bj<blocks.length;bj++){ if(blocks[bj].section===gb.section){ blocks[bj].items.unshift(entry); return; } }
+    blocks.push({section:gb.section,para:null,items:[entry],synthetic:true});
+  });
+  return blocks;
+}
+function buildSummary(res,title){
+  if(res.status!=="done") return "";
+  var L=[];
+  L.push("Filing Diff summary — "+(title||"Untitled comparison"));
+  L.push("Changed: "+res.counts.changed+" · Gone: "+res.counts.gone+" · New: "+res.counts.added+" · Moved: "+res.counts.moved+" · Number sentences: "+res.counts.numbers+" · Unchanged: "+res.counts.same);
+  if(res.distribution.length){
+    L.push("By section: "+res.distribution.map(function(d){ return d.section+" ("+d.count+")"; }).join("; "));
+  }
+  if(res.numberGroup.length){
+    L.push(""); L.push("[Number sentences]");
+    res.numberGroup.forEach(function(e){
+      if(e.kind==="changed") L.push("- "+e.pair.a.text+"  ->  "+e.pair.b.text+(e.pair.numChanges&&e.pair.numChanges.length?"  [numbers: "+numChangeText(e.pair.numChanges)+"]":""));
+      else if(e.kind==="gone") L.push("- GONE: "+e.a.text+"  [numbers: "+e.a.nums.map(function(n){return n.value;}).join(", ")+"]");
+      else L.push("- NEW: "+e.b.text+"  [numbers: "+e.b.nums.map(function(n){return n.value;}).join(", ")+"]");
+    });
+  }
+  if(res.changed.length){
+    L.push(""); L.push("[Changed]");
+    res.changed.forEach(function(p){ L.push("- "+(p.moved?"[moved: "+p.a.section+" -> "+p.b.section+"] ":"")+p.a.text+"  ->  "+p.b.text); });
+  }
+  if(res.moved.length){
+    L.push(""); L.push("[Moved — same words, different section; not counted as changes]");
+    res.moved.forEach(function(p){ L.push("- "+p.a.section+" -> "+p.b.section+": "+p.b.text); });
+  }
+  if(res.gone.length){ L.push(""); L.push("[Gone]"); res.gone.forEach(function(s){ L.push("- "+s.text); }); }
+  if(res.added.length){ L.push(""); L.push("[New]"); res.added.forEach(function(s){ L.push("- "+s.text); }); }
+  if(res.drawer.length){
+    L.push(""); L.push("[Boilerplate set aside: "+res.drawer.length+"]");
+    res.drawer.forEach(function(d){ L.push("- ("+d.why+") "+(d.b?d.b.text:d.a.text)); });
+  }
+  return L.join("\n");
+}
+var DEMO_A=[
+"Item 1A. Risk Factors",
+"",
+"This report contains forward-looking statements that involve risks and uncertainties.",
+"",
+"Our business depends on a small number of large customers, and the loss of any one of them could materially harm our results. In fiscal 2024, our largest customer accounted for 31% of total revenue.",
+"",
+"We rely on a single fabrication partner in Taiwan for substantially all of our advanced packaging capacity.",
+"",
+"We face intense competition from larger companies with greater financial resources. Our products are subject to rapid technological change, and our failure to develop new products could render our existing products obsolete.",
+"",
+"Our operations are subject to extensive government regulation in the jurisdictions where we do business. Changes in tax laws could increase our costs and reduce our profitability."
+].join("\n");
+var DEMO_B=[
+"Item 1A. Risk Factors",
+"",
+"This report contains forward-looking statements that involve substantial risks and uncertainties.",
+"",
+"Our business depends on a small number of large customers, and the loss of any one of them could materially harm our results. In fiscal 2025, our largest customer accounted for 38% of total revenue.",
+"",
+"We rely on two fabrication partners in Taiwan and South Korea for substantially all of our advanced packaging capacity.",
+"",
+"We face intense competition from larger companies with greater financial resources.",
+"",
+"Our operations expose us to cybersecurity threats, and a successful attack on our systems could disrupt our business and damage our reputation.",
+"",
+"Our operations are subject to extensive government regulation in the jurisdictions where we do business. Changes in tax laws could increase our costs and reduce our profitability."
+].join("\n");
+</script>
+<script>
+/* ============ UI wiring (browser only) ============ */
+if (typeof document !== "undefined") {
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  var lastResult=null, curChg=-1;
+  var DIST_COLORS=["#0f3d3e","#c9a227","#3a6ea5","#8e44ad","#c0392b","#1e7d46","#d35400","#5b6478"];
+  function banner(html,cls){
+    var b=$("banner"); b.innerHTML=html; b.className="banner show "+cls;
+  }
+  function hideBanner(){ $("banner").className="banner"; }
+  function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>'; }
+  function renderOverview(res){
+    var c=res.counts; /* shared counts object: audit view below reads the same object */
+    $("ov").innerHTML=stat(c.changed,"Changed")+stat(c.gone,"Gone")+stat(c.added,"New")+
+      '<div class="stat numstat" id="numstat" title="Jump to the number sentences in the Audit view"><div class="n">'+c.numbers+'</div><div class="l">Number sentences &#8594;</div></div>'+
+      '<div class="stat small"><div class="n">'+c.moved+'</div><div class="l">Moved</div></div>'+stat(c.same,"Unchanged");
+    var totalDist=res.distribution.reduce(function(acc,d){ return acc+d.count; },0);
+    if(totalDist){
+      var bar='<div class="distbar">',leg='<div class="distlegend">';
+      res.distribution.forEach(function(d,i){
+        var col=DIST_COLORS[i%DIST_COLORS.length];
+        var pct=(d.count/totalDist*100).toFixed(2);
+        bar+='<div class="distseg" data-sec="'+d.slug+'" style="width:'+pct+'%;background:'+col+'" title="'+esc(d.section)+": "+d.count+'"></div>';
+        leg+='<span class="distleg" data-sec="'+d.slug+'"><span class="dot" style="background:'+col+'"></span>'+esc(d.section)+" <b>"+d.count+"</b></span>";
+      });
+      $("dist").innerHTML=bar+"</div>"+leg+"</div>";
+    } else {
+      $("dist").innerHTML="<span class='note'>No changes.</span>";
+    }
+    $("numstat").addEventListener("click",function(){ switchView("audit"); var el=$("audit-numbers"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); });
+    Array.prototype.forEach.call(document.querySelectorAll("#dist [data-sec]"),function(el){
+      el.addEventListener("click",function(){
+        switchView("redline");
+        var t=document.getElementById("rlsec-"+el.getAttribute("data-sec"));
+        if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    });
+  }
+  function jumpLink(auditId){ return '<a class="anchor jump" data-redline="rl-'+auditId+'" title="See in Redline view">&#8617; Redline</a>'; }
+  function pairHtml(p,extraTag){
+    var d=diffHtml(p.a.text,p.b.text,false);
+    var tags="";
+    if(p.a.num||p.b.num) tags+='<span class="tag num">NUMBER</span>';
+    if(p.moved) tags+='<span class="tag moved">MOVED</span>';
+    if(extraTag) tags+=extraTag;
+    var who=(p.moved?esc(p.a.section)+" &#8594; "+esc(p.b.section):esc(p.b.section));
+    var nums=(p.numChanges&&p.numChanges.length)?'<div class="nums">Numbers: '+esc(numChangeText(p.numChanges))+"</div>":"";
+    return '<div class="pair"><div class="who">'+tags+" "+who+jumpLink(p.auditId)+'</div><div class="old">'+d.oldHtml+'</div><div class="new">'+d.newHtml+"</div>"+nums+"</div>";
+  }
+  function renderRedline(res){
+    var html='<h2 class="sec">Redline <span class="cnt">this period, in document order; gone sentences reinserted at their original position</span></h2><div id="redline">';
+    var lastSec=null;
+    res.redline.forEach(function(block){
+      if(block.section!==lastSec){ html+='<div class="rl-sec" id="rlsec-'+slugify(block.section)+'">'+esc(block.section)+"</div>"; lastSec=block.section; }
+      var hasChg=block.items.some(function(it){ return it.type!=="same"; });
+      html+='<p class="rl-para'+(hasChg?"":" para-nochg")+'">';
+      var parts=[];
+      block.items.forEach(function(it){
+        if(it.type==="same") parts.push(esc(it.b.text));
+        else if(it.type==="new") parts.push('<span class="rl-new chg" id="rl-'+it.auditId+'">'+esc(it.b.text)+'</span><a class="anchor" data-audit="'+it.auditId+'" title="See in Audit view">&#167;</a>');
+        else if(it.type==="moved") parts.push('<span class="chg" id="rl-'+it.auditId+'">'+esc(it.b.text)+'</span> <span class="tag moved">MOVED '+esc(it.pair.a.section)+' &#8594; '+esc(it.pair.b.section)+'</span><a class="anchor" data-audit="'+it.auditId+'" title="See in Audit view">&#167;</a>');
+        else if(it.type==="changed"){
+          var d=diffHtml(it.pair.a.text,it.pair.b.text,true);
+          var mv=it.pair.moved?' <span class="tag moved">MOVED '+esc(it.pair.a.section)+' &#8594; '+esc(it.pair.b.section)+"</span>":"";
+          parts.push('<span class="chg" id="rl-'+it.auditId+'">'+d+"</span>"+mv+'<a class="anchor" data-audit="'+it.auditId+'" title="See in Audit view">&#167;</a>');
+        }
+        else if(it.type==="goneBlock"){
+          parts.push('<span class="rl-goneblock chg" id="rl-'+it.items[0].auditId+'" data-all="'+it.items.map(function(s){ return s.auditId; }).join(" ")+'"><span class="glab">GONE</span>'+it.items.map(function(s){ return esc(s.text); }).join(" ")+"</span>");
+        }
+      });
+      html+=parts.join(" ")+"</p>";
+    });
+    html+="</div>";
+    return html;
+  }
+  function renderAudit(res){
+    var c=res.counts; /* same shared counts object as the overview band */
+    var html='<div id="audit" class="hidden">';
+    html+='<h2 class="sec" id="audit-numbers">Number sentences <span class="cnt">'+c.numbers+' — figures that moved, appeared or vanished; checked first</span></h2>';
+    if(!res.numberGroup.length) html+='<p class="note">None.</p>';
+    res.numberGroup.forEach(function(e){
+      if(e.kind==="changed") html+='<div id="'+e.auditId+'">'+pairHtml(e.pair)+"</div>";
+      else if(e.kind==="gone") html+='<div class="sent" id="'+e.auditId+'"><span class="tag gone">GONE</span> '+esc(e.a.text)+'<div class="nums">Numbers: '+esc(e.a.nums.map(function(n){ return n.value; }).join(", "))+"</div>"+jumpLink(e.a.auditId)+"</div>";
+      else html+='<div class="sent" id="'+e.auditId+'"><span class="tag new">NEW</span> '+esc(e.b.text)+'<div class="nums">Numbers: '+esc(e.b.nums.map(function(n){ return n.value; }).join(", "))+"</div>"+jumpLink(e.b.auditId)+"</div>";
+    });
+    html+='<h2 class="sec">Changed <span class="cnt">'+c.changed+"</span></h2>";
+    if(!res.changed.length) html+='<p class="note">None.</p>';
+    res.changed.forEach(function(p){ html+='<div id="'+p.auditId+'">'+pairHtml(p)+"</div>"; });
+    html+='<h2 class="sec">Moved <span class="cnt">'+c.moved+' — same words, different section; not counted as changes</span></h2>';
+    if(!res.moved.length) html+='<p class="note">None.</p>';
+    res.moved.forEach(function(p){
+      html+='<div class="pair" id="'+p.auditId+'"><div class="who"><span class="tag moved">MOVED</span> '+esc(p.a.section)+" &#8594; "+esc(p.b.section)+jumpLink(p.auditId)+'</div><div class="new">'+esc(p.b.text)+"</div></div>";
+    });
+    html+='<h2 class="sec">Gone <span class="cnt">'+c.gone+' — said last period, not said now</span></h2>';
+    if(!res.gone.length) html+='<p class="note">None.</p>';
+    res.gone.forEach(function(s){ html+='<div class="sent" id="'+s.auditId+'">'+esc(s.text)+jumpLink(s.auditId)+"</div>"; });
+    html+='<h2 class="sec">New <span class="cnt">'+c.added+' — said now, not said last period</span></h2>';
+    if(!res.added.length) html+='<p class="note">None.</p>';
+    res.added.forEach(function(s){ html+='<div class="sent" id="'+s.auditId+'">'+esc(s.text)+jumpLink(s.auditId)+"</div>"; });
+    if(res.drawer.length){
+      html+='<details class="drawer"><summary>Boilerplate set aside ('+res.drawer.length+") — filing boilerplate, excluded from the four groups</summary>";
+      res.drawer.forEach(function(d){
+        if(d.a&&d.b&&!d.same){ var dd=diffHtml(d.a.text,d.b.text,false); html+='<div class="bitem">'+dd.oldHtml+"<br>"+dd.newHtml+'<div class="why">Reason: '+esc(d.why)+"</div></div>"; }
+        else html+='<div class="bitem">'+esc(d.b?d.b.text:d.a.text)+'<div class="why">Reason: '+esc(d.why)+"</div></div>";
+      });
+      html+="</details>";
+    }
+    html+="</div>";
+    return html;
+  }
+  function renderSingle(res){
+    var bySec={},order=[];
+    res.sentences.forEach(function(s){ if(!(s.section in bySec)){ bySec[s.section]=[]; order.push(s.section); } bySec[s.section].push(s); });
+    var html='<h2 class="sec">Sentence list <span class="cnt">single mode — paste the other period to compare</span></h2>';
+    order.forEach(function(sec){
+      html+='<div class="rl-sec">'+esc(sec)+"</div>";
+      bySec[sec].forEach(function(s){ html+='<div class="sent">'+(s.num?'<span class="tag num">NUMBER</span> ':"")+esc(s.text)+"</div>"; });
+    });
+    if(res.boiler.length){
+      html+='<details class="drawer"><summary>Boilerplate set aside ('+res.boiler.length+")</summary>";
+      res.boiler.forEach(function(s){ html+='<div class="bitem">'+esc(s.text)+'<div class="why">Reason: '+esc(s.why)+"</div></div>"; });
+      html+="</details>";
+    }
+    return html;
+  }
+  function chgEls(){ return Array.prototype.slice.call(document.querySelectorAll("#redline .chg")); }
+  function navTo(idx){
+    var els=chgEls(); if(!els.length){ $("navct").textContent="0/0"; return; }
+    curChg=((idx%els.length)+els.length)%els.length;
+    els.forEach(function(e){ e.classList.remove("cur"); });
+    els[curChg].classList.add("cur");
+    els[curChg].scrollIntoView({behavior:"smooth",block:"center"});
+    $("navct").textContent=(curChg+1)+"/"+els.length;
+  }
+  function switchView(v){
+    var redlineDiv=$("redline"), auditDiv=$("audit");
+    if(redlineDiv) redlineDiv.style.display=(v==="redline")?"":"none";
+    if(redlineDiv&&redlineDiv.previousElementSibling) redlineDiv.previousElementSibling.style.display=(v==="redline")?"":"none";
+    if(auditDiv) auditDiv.classList.toggle("hidden",v!=="audit");
+    $("tab-redline").classList.toggle("on",v==="redline");
+    $("tab-audit").classList.toggle("on",v==="audit");
+  }
+  function run(){
+    hideBanner();
+    var res=compareFilings($("ta").value,$("tb").value);
+    lastResult=res; curChg=-1;
+    if(res.status==="empty"){
+      $("ovwrap").classList.add("hidden"); $("out").innerHTML=""; $("sumcard").classList.add("hidden");
+      banner('<span class="big">Nothing to compare yet.</span> Paste at least one filing section.',"grey"); return;
+    }
+    if(res.status==="single"){
+      $("ovwrap").classList.add("hidden"); $("sumcard").classList.add("hidden");
+      banner('<span class="big">Single mode.</span> Showing the sentence list of the '+res.which+' text only.',"grey");
+      $("out").innerHTML=renderSingle(res); return;
+    }
+    $("ovwrap").classList.remove("hidden");
+    renderOverview(res);
+    $("out").innerHTML=renderRedline(res)+renderAudit(res);
+    switchView("redline");
+    $("onlychg").checked=false; $("out").classList.remove("onlychg");
+    var total=res.counts.changed+res.counts.gone+res.counts.added;
+    banner('<span class="big">'+total+' change'+(total===1?"":"s")+'.</span> '+res.counts.changed+" changed · "+res.counts.gone+" gone · "+res.counts.added+" new · "+res.counts.numbers+" number sentences · "+res.counts.same+" unchanged"+(res.counts.moved?" · "+res.counts.moved+" moved (not counted as changes)":"")+".","navy");
+    $("navct").textContent=chgEls().length?("0/"+chgEls().length):"0/0";
+    var sum=buildSummary(res,$("title").value.trim());
+    $("sumtext").textContent=sum; $("sumcard").classList.remove("hidden");
+    Array.prototype.forEach.call(document.querySelectorAll("a.anchor[data-audit]"),function(a){
+      a.addEventListener("click",function(){
+        switchView("audit");
+        var el=document.getElementById(a.getAttribute("data-audit"));
+        if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("a.jump"),function(a){
+      a.addEventListener("click",function(){
+        switchView("redline");
+        var id=a.getAttribute("data-redline");
+        var el=document.getElementById(id);
+        if(!el){
+          var aid=id.replace(/^rl-/,"");
+          var blocks=document.querySelectorAll(".rl-goneblock");
+          for(var k=0;k<blocks.length;k++){
+            if((blocks[k].getAttribute("data-all")||"").split(" ").indexOf(aid)>=0){ el=blocks[k]; break; }
+          }
+        }
+        if(el){ chgEls().forEach(function(e){ e.classList.remove("cur"); }); el.classList.add("cur"); el.scrollIntoView({behavior:"smooth",block:"center"}); }
+      });
+    });
+  }
+  $("go").addEventListener("click",run);
+  $("demo").addEventListener("click",function(){
+    $("ta").value=DEMO_A; $("tb").value=DEMO_B;
+    if(!$("title").value) $("title").value="NorthPeak 10-K FY2024 vs FY2025, Item 1A";
+    run();
+  });
+  $("clear").addEventListener("click",function(){
+    $("ta").value=""; $("tb").value=""; $("title").value=""; $("out").innerHTML="";
+    $("ovwrap").classList.add("hidden"); $("sumcard").classList.add("hidden"); hideBanner(); lastResult=null;
+  });
+  $("tab-redline").addEventListener("click",function(){ switchView("redline"); });
+  $("tab-audit").addEventListener("click",function(){ switchView("audit"); });
+  $("prevchg").addEventListener("click",function(){ switchView("redline"); navTo(curChg-1); });
+  $("nextchg").addEventListener("click",function(){ switchView("redline"); navTo(curChg+1); });
+  $("onlychg").addEventListener("change",function(){ $("out").classList.toggle("onlychg",$("onlychg").checked); });
+  $("copysum").addEventListener("click",function(){
+    var t=$("sumtext").textContent;
+    function done(){ $("copysum").textContent="Copied"; setTimeout(function(){ $("copysum").textContent="Copy summary"; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done,done); } else { done(); }
+  });
+  document.addEventListener("keydown",function(e){
+    if(!lastResult||lastResult.status!=="done") return;
+    var tag=(document.activeElement&&document.activeElement.tagName)||"";
+    if(tag==="TEXTAREA"||tag==="INPUT") return;
+    if(e.key==="j"||e.key==="J"){ switchView("redline"); navTo(curChg+1); }
+    if(e.key==="k"||e.key==="K"){ switchView("redline"); navTo(curChg-1); }
+  });
+})();
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    splitSentences: splitSentences,
+    parseDocument: parseDocument,
+    toks: toks,
+    sim: sim,
+    normText: normText,
+    slugify: slugify,
+    extractSignalNumbers: extractSignalNumbers,
+    hasSignalNumber: hasSignalNumber,
+    numChanges: numChanges,
+    numChangeText: numChangeText,
+    isPureXref: isPureXref,
+    xrefPair: xrefPair,
+    boilerReason: boilerReason,
+    wordDiff: wordDiff,
+    wordDiffMerged: wordDiffMerged,
+    alignOrdered: alignOrdered,
+    compareFilings: compareFilings,
+    buildRedline: buildRedline,
+    buildSummary: buildSummary,
+    DEMO_A: DEMO_A,
+    DEMO_B: DEMO_B
+  };
+}
+</script>
+</body>
+</html>
