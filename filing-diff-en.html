@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<!-- MiaoBuilds · Tool No.004 Filing Diff v1.1 · miaobuilds.com -->
+<!-- MiaoBuilds · Tool No.004 Filing Diff v1.3.3 · English edition of KaiWuSuo caibao-duibi v1.1 (origin fingerprint KWSCB-7F3A) · miaobuilds.com -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Filing Diff · Tool No.004: Two Periods of a Filing, Redlined</title>
+<meta name="description" content="Filing Diff: paste or drop two periods of a filing — whole 10-Ks are split into Item sections automatically — and every change in the wording is redlined sentence by sentence: number sentences first, then changed, gone, new and moved. Free, one file, runs locally.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://miaobuilds.com/filing-diff/">
+<meta property="og:title" content="Filing Diff: Two Periods of a Filing, Redlined">
+<meta property="og:description" content="Paste or drop two periods of a filing. Whole 10-Ks are split into Item sections automatically. What changed, vanished, appeared and moved, redlined sentence by sentence. Free, one file, runs locally.">
+<meta property="og:image" content="https://miaobuilds.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Filing Diff: Two Periods of a Filing, Redlined">
+<meta name="twitter:description" content="Paste or drop two periods of a filing. Whole 10-Ks are split into Item sections automatically. What changed, vanished, appeared and moved, redlined sentence by sentence. Free, one file, runs locally.">
+<meta name="twitter:image" content="https://miaobuilds.com/og.png">
 <style>
 :root{--navy:#0f3d3e;--gold:#c9a227;--ink:#1c2333;--mut:#5b6478;--line:#d9dce6;--bg:#f6f6f4;--card:#fff;--red:#c0392b;--redbg:#fdecea;--grn:#1e7d46;--grnbg:#e8f5ee;--gry:#8a8f9c;--grybg:#eef0f4;--del:#c0392b;--ins:#1e7d46}
 *{box-sizing:border-box}
@@ -79,22 +89,57 @@ details.drawer summary{cursor:pointer;font-size:14px;color:#444a58;font-weight:6
 details.drawer .bitem{font-size:13.5px;color:#555c6e;padding:6px 0;border-bottom:1px dashed var(--line)}
 details.drawer .bitem:last-child{border-bottom:0}
 details.drawer .why{font-size:12px;color:var(--gry)}
+.filerow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.fileinfo{font-size:12.5px;color:var(--mut)}
+textarea.dragover{outline:2px dashed var(--gold);outline-offset:-6px;background:#fffdf4}
+#secbar{margin-top:12px;background:#fffdf4;border:1px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:14px}
+#secbar select{font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+#inputnote{margin:10px 0 0}
+#inputnote:empty{display:none}
+
+/* Export (v1.3.3) */
+#exportbar .row{gap:8px}
+#exportnote{font-size:13px;color:var(--mut)}
+#printhead{display:none}
+@media print{
+  .noprint,#inputcard,#exportbar,#sumcard,.ctl,footer,#banner,header,#ovwrap .note{display:none!important}
+  body{background:#fff}
+  main{max-width:none;padding:10px 0 0}
+  #printhead{display:block;border-bottom:2px solid var(--gold);padding:0 0 8px;margin-bottom:12px}
+  #printhead .pt{font-size:16px;font-weight:700;color:var(--navy)}
+  #printhead .pm{font-size:12.5px;color:var(--mut)}
+  #audit.hidden{display:block!important}
+  #redline{display:block!important}
+  .onlychg .para-nochg{display:block!important}
+  details.drawer>*{display:block!important}
+  details.drawer::details-content{display:block!important;content-visibility:visible!important}
+  a.anchor{display:none!important}
+  .pair,.sent,.ov .stat{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
+<div class="noprint" style="background:#0f3d3e;color:#cfe0dd;font-size:13px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;">
+  <a href="/" style="color:#fff;text-decoration:none;font-weight:700;">&larr; MiaoBuilds</a>
+  <a href="https://github.com/MiaoBuilds/filing-diff" style="color:#c9a227;text-decoration:none;font-weight:700;">View on GitHub</a>
+</div>
+<div class="noprint" style="background:#eef4f3;color:#0f3d3e;font-size:14px;line-height:1.6;padding:10px 16px;">For anyone who reads SEC filings: paste or drop two periods of a 10-K — whole filings are split into Item sections automatically — and see what changed, vanished, appeared and moved. Runs locally in your browser; nothing is uploaded.</div>
 <header>
 <div class="no">MIAOBUILDS · No.004</div>
 <h1>Filing Diff</h1>
-<p>Paste two periods of the same filing section. Every change in the wording, redlined sentence by sentence</p>
+<p>Paste or drop two periods of a filing. Every change in the wording, redlined sentence by sentence</p>
 </header>
 <main>
-<div class="card">
+<div class="card" id="inputcard">
 <label class="fl">Title (company name, optional)</label>
 <input type="text" id="title" placeholder="e.g. NorthPeak 10-K FY2024 vs FY2025, Item 1A">
 <div style="height:10px"></div>
 <div class="grid2">
-<div><label class="fl">Left · Earlier filing (e.g. last year's 10-K section)</label><textarea id="ta" placeholder="Paste the earlier period's filing section (English)"></textarea></div>
-<div><label class="fl">Right · This filing (left side only = single mode: sentence list)</label><textarea id="tb" placeholder="Paste this period's filing section"></textarea></div>
+<div><label class="fl">Left · Earlier filing (a section, or the whole 10-K)</label><textarea id="ta" placeholder="Paste the earlier period's filing section — or the whole 10-K, or drop the file here"></textarea>
+<div class="filerow"><button type="button" class="sm ghost" id="open-a">Open file&hellip;</button><input type="file" id="file-a" accept=".txt,.htm,.html,text/plain,text/html" class="hidden"><span class="fileinfo" id="info-a">or drop a .txt / .htm file on the box</span></div></div>
+<div><label class="fl">Right · This filing (left side only = single mode: sentence list)</label><textarea id="tb" placeholder="Paste this period's filing section — or the whole 10-K, or drop the file here"></textarea>
+<div class="filerow"><button type="button" class="sm ghost" id="open-b">Open file&hellip;</button><input type="file" id="file-b" accept=".txt,.htm,.html,text/plain,text/html" class="hidden"><span class="fileinfo" id="info-b">or drop a .txt / .htm file on the box</span></div></div>
 </div>
 <div style="height:12px"></div>
 <div class="row">
@@ -102,9 +147,12 @@ details.drawer .why{font-size:12px;color:var(--gry)}
 <button class="ghost" id="demo">Load demo</button>
 <button class="ghost" id="clear">Clear</button>
 </div>
-<p class="note">Runs locally. No network, no upload. Deterministic alignment, not AI: the same input always gives the same output. The number rule: page numbers, Item numbers, table numbers — and bare years and fiscal-year labels — are noise; percentages, dollar amounts, durations and counts are signal, extracted by type, so a number change is shown as the values that moved (31% &#8594; 38%). Any sentence still carrying a signal number after the noise is stripped sits in the number group. A sentence that only moved to another section is listed as moved, not counted as a change. Filing boilerplate is set aside in a grey drawer, with the reason stated, and never enters the four groups. Tables are read as plain text, not parsed.</p>
+<div id="secbar" class="hidden"></div>
+<p class="note" id="inputnote"></p>
+<p class="note">Input: paste a section as before, or paste/drop the whole filing (.txt or .htm, read locally) — Item sections are detected and aligned automatically, and you pick which pair to compare. If the cover dates show the two sides are in the wrong order, they are swapped and you are told. Runs locally. No network, no upload. Deterministic alignment, not AI: the same input always gives the same output. The number rule: page numbers, Item numbers, table numbers — and bare years and fiscal-year labels — are noise; percentages, dollar amounts, durations and counts are signal, extracted by type, so a number change is shown as the values that moved (31% &#8594; 38%). Any sentence still carrying a signal number after the noise is stripped sits in the number group; so does a changed sentence whose year, date, quarter or spelled-out count moved. Amounts keep their sign, accounting parentheses and currency, so -$5 million becoming $5 million is a number change. A sentence that only moved to another section is listed as moved, not counted as a change — but an edited section heading is a change. Filing boilerplate is set aside in a grey drawer, with the reason stated, and never enters the four groups — unless it carries a signal or spelled-out number, flips a negation or modal, or points somewhere else, in which case it is compared like any other sentence. A heading that appears, disappears or is replaced is itself a change. Tables are read as plain text, not parsed.</p>
 </div>
 <div class="banner" id="banner"></div>
+<div id="printhead"></div>
 <div id="ovwrap" class="hidden">
 <div class="ov" id="ov"></div>
 <div id="dist"></div>
@@ -119,13 +167,23 @@ details.drawer .why{font-size:12px;color:var(--gry)}
 </div>
 <p class="note" style="margin:0 0 6px">Change navigation works in the Redline view. Press <b>J</b> / <b>K</b> to move between changes. The &#167; link on a changed sentence jumps to its entry in the Audit view; entries in the Audit view link back to the Redline. Click a segment of the section bar to jump to that section.</p>
 </div>
+<div class="card hidden" id="exportbar">
+<div class="row"><strong>Export report</strong>
+<button class="sm" id="copy-md">Copy Markdown</button>
+<button class="sm ghost" id="dl-md">Download .md</button>
+<button class="sm ghost" id="dl-csv">Download CSV</button>
+<button class="sm ghost" id="print-report">Print / PDF</button>
+<span id="exportnote">Generated locally &mdash; nothing was uploaded.</span>
+</div>
+</div>
 <div id="out"></div>
 <div class="card hidden" id="sumcard">
 <div class="row" style="justify-content:space-between"><strong>Comparison summary</strong><button class="sm" id="copysum">Copy summary</button></div>
 <pre id="sumtext" style="white-space:pre-wrap;font-size:13.5px;margin:8px 0 0"></pre>
 </div>
 </main>
-<footer>MiaoBuilds · Building small tools with AI, in public<br>Filing Diff v1.1 · A single local file · No network · No upload</footer>
+<footer>MiaoBuilds · Building small tools with AI, in public<br>Filing Diff v1.3.3 · A single local file · No network · No upload<br>
+    <a href="https://github.com/MiaoBuilds/filing-diff/releases/download/v1.3.3/filing-diff-en.html" style="color:#0f3d3e;">Download this file</a> · <a href="https://github.com/MiaoBuilds/filing-diff" style="color:#0f3d3e;">View on GitHub</a></footer>
 <script>
 "use strict";
 /* ============ Core logic (DOM-independent) ============ */
@@ -202,19 +260,67 @@ function diceArrays(A,B){
   return 0.6*uni+0.4*bi;
 }
 function sim(a,b){ return diceArrays(a,b); }
-function normText(s){ return String(s).toLowerCase().replace(/\s+/g," ").replace(/[.!?]+$/,"").trim(); }
+/* Format-noise normalisation (v1.3.3): curly quotes, dash variants,
+   letter-hyphen-letter vs spaced, and commas/semicolons/colons/periods that
+   are not decimal points never make a sentence "changed" on their own.
+   A hyphen before a digit keeps its sign meaning (-5% is not 5%). */
+function normText(s){
+  var t=String(s).toLowerCase()
+    .replace(/[\u2018\u2019\u02bc]/g,"'")
+    .replace(/[\u201c\u201d]/g,'"')
+    .replace(/\u2212/g,"-")
+    .replace(/([a-z])[-\u2010-\u2015]([a-z])/g,"$1 $2")
+    .replace(/([a-z])[-\u2010-\u2015]([a-z])/g,"$1 $2")
+    .replace(/(\d)[-\u2010-\u2015](?=[\d$€£¥])/g,"$1 ")
+    .replace(/(\d)[\u2013\u2014](\d)/g,"$1-$2")
+    .replace(/[\u2013\u2014]/g," ")
+    .replace(/[,;:]/g," ")
+    .replace(/(?<!\d)\.|\.(?!\d)/g," ")
+    .replace(/\s+/g," ").trim();
+  return t;
+}
+/* Canonical sentence form for same/changed judgement: signal numbers are
+   replaced by their numeric value, so $8.60B vs $8.6B, $8,600M vs $8.6B,
+   50 cents vs $0.50, 62 percent vs 62% and \u22125% vs -5% are the same
+   sentence, while $8M vs $8B, 2pp vs 2% and 200bp vs 2% still differ
+   (unit class is part of the key). */
+function canonNumKey(v){ return numValKey(v); }
+function canonText(s){
+  var t=String(s).replace(/\u2212/g,"-");
+  t=t.replace(/(?<![A-Za-z0-9$€£¥])[\-+]?\s*\d+(?:,\d{3})*(?:\.\d+)?\s*(?:%|percent|percentage\s+points?|bps|basis\s+points?|bp|pp)(?![A-Za-z0-9])/gi,
+    function(m){ return " \uE001"+canonNumKey(m)+"\uE002 "; });
+  t=t.replace(/(?<![A-Za-z0-9$€£¥])(?:\(\s*[\-+]?\s*(?:\$|€|£|¥|USD\s*|EUR\s*|GBP\s*|JPY\s*|CNY\s*)\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:thousand|million|billion|trillion|bn|mn|[KMBT]))?\s*\)|[\-+]?\s*(?:\$|€|£|¥|USD\s*|EUR\s*|GBP\s*|JPY\s*|CNY\s*)\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:thousand|million|billion|trillion|bn|mn|[KMBT]))?)(?![A-Za-z0-9])/gi,
+    function(m){ return " \uE001"+canonNumKey(m)+"\uE002 "; });
+  t=t.replace(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?\s*(?:cents?|¢)(?![A-Za-z0-9])/gi,
+    function(m){ return " \uE001"+canonNumKey(m)+"\uE002 "; });
+  t=t.replace(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?\s*(?:days?|weeks?|months?|quarters?|years?|hours?)(?![A-Za-z0-9])/gi,
+    function(m){ return " \uE001"+canonNumKey(m)+"\uE002 "; });
+  t=t.replace(/(?<![A-Za-z0-9.])\d+(?:,\d{3})+(?:\.\d+)?(?![A-Za-z0-9])/g,
+    function(m){ return " \uE001"+canonNumKey(m)+"\uE002 "; });
+  t=t.replace(/(?<![A-Za-z0-9.])\d+\.\d+(?![A-Za-z0-9])/g,
+    function(m){ return " \uE001"+canonNumKey(m)+"\uE002 "; });
+  t=t.replace(/\uE002\s*[-\u2013\u2014]\s*\uE001/g,"\uE002 \uE001");
+  return normText(t);
+}
+function sameText(a,b){ return canonText(a)===canonText(b); }
 function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"doc"; }
-/* Number rule (v1.1): typed extraction, adopted from the comparison build.
-   Page numbers, Item numbers, table numbers, form numbers, calendar dates and
-   bare years / fiscal-year labels are noise. Percentages, amounts, durations and
-   counts are signal. Values like "31%" are captured with negative lookarounds
-   instead of \b, which fails after %. Extracted values carry their type, so a
-   number change can be reported as the values that moved (31% -> 38%). */
+/* Number rule (v1.1, extraction widened in v1.2): typed extraction, adopted
+   from the comparison build. Page numbers, Item numbers, table numbers, form
+   numbers, calendar dates and bare years / fiscal-year labels are noise.
+   Percentages, amounts, durations and counts are signal. Values like "31%" are
+   captured with negative lookarounds instead of \b, which fails after %.
+   Extracted values carry their type, so a number change can be reported as the
+   values that moved (31% -> 38%). v1.2: amounts keep their sign, accounting
+   parentheses and currency symbol ($, €, £, ¥ and ISO codes), and percentages
+   keep their sign — -$5 million -> $5 million, ($5 million) -> $5 million and
+   €5 billion -> ¥5 billion are number changes, not silence. A range dash is
+   not a sign: in $5-$10 million the second amount is $10 million. */
 var MONTHS="January|February|March|April|May|June|July|August|September|October|November|December";
 function extractSignalNumbers(text){
   var raw=String(text||"");
   if(/^\s*[\d\s.,\/-]+$/.test(raw)) return []; /* a bare page-number line */
   var t=raw
+    .replace(/\bcommission file number\s*[\d-]+/gi," ")
     .replace(/\b(?:Pages?|p\.|pp\.)\s*\d+(?:\s*[-\u2013]\s*\d+)?/gi," ")
     .replace(/\bItem\s+\d+[A-Za-z]?\b/gi," ")
     .replace(/\b(?:Table|Notes?|Part|Section|Sec\.|Exhibit|Schedule|Article|Footnote)\s+[0-9IVX]+(?:[.\-][0-9A-Za-z]+)*/gi," ")
@@ -231,14 +337,39 @@ function extractSignalNumbers(text){
       if(mm[0].length===0) re.lastIndex++;
     }
   }
-  collect(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?\s*(?:%|percent|percentage\s+points?|bps|basis\s+points?)(?![A-Za-z0-9])/gi,"percent");
-  collect(/(?<![A-Za-z0-9])(?:\$|USD\s*|EUR\s*|\u00A3)\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:thousand|million|billion|trillion|[KMBT]))?(?![A-Za-z0-9])/gi,"amount");
+  collect(/(?<![A-Za-z0-9$€£¥])[-\u2212+]?\s*\d+(?:,\d{3})*(?:\.\d+)?\s*(?:%|percent|percentage\s+points?|bps|basis\s+points?|bp|pp)(?![A-Za-z0-9])/gi,"percent");
+  collect(/(?<![A-Za-z0-9$€£¥])(?:\(\s*[-\u2212+]?\s*(?:\$|€|£|¥|USD\s*|EUR\s*|GBP\s*|JPY\s*|CNY\s*)\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:thousand|million|billion|trillion|bn|mn|[KMBT]))?\s*\)|[-\u2212+]?\s*(?:\$|€|£|¥|USD\s*|EUR\s*|GBP\s*|JPY\s*|CNY\s*)\s*\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:thousand|million|billion|trillion|bn|mn|[KMBT]))?)(?![A-Za-z0-9])/gi,"amount");
+  collect(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?\s*(?:cents?|¢)(?![A-Za-z0-9])/gi,"amount");
   collect(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?\s*(?:days?|weeks?|months?|quarters?|years?|hours?)(?![A-Za-z0-9])/gi,"duration");
   collect(/(?<![A-Za-z0-9])\d+(?:,\d{3})*(?:\.\d+)?(?![A-Za-z0-9])/g,"count");
   return signals;
 }
 function hasSignalNumber(s){ return extractSignalNumbers(s).length>0; }
-function numValKey(v){ return String(v).toLowerCase().replace(/[,\s]+/g,""); }
+/* Numeric value key (v1.3.3): trailing zeros, scale words/abbreviations,
+   percent vs %, cents vs dollars and Unicode minus normalise away; the
+   unit class (percent vs pp vs bp) and currency/sign do not. */
+function numValKey(v){
+  var t=String(v).toLowerCase().replace(/\u2212/g,"-").replace(/,/g,"").trim();
+  var m;
+  if((m=/^([\-+]?)\s*(\d+(?:\.\d+)?)\s*(%|percent|percentage\s+points?|bps|basis\s+points?|bp|pp)$/.exec(t))){
+    var unit=(m[3]==="%"||m[3]==="percent")?"pct":(/pp|percentage/.test(m[3])?"pp":"bp");
+    return unit+":"+(m[1]==="-"?"-":"")+String(parseFloat(m[2]));
+  }
+  if((m=/^(\()?\s*([\-+]?)\s*(\$|€|£|¥|usd|eur|gbp|jpy|cny)\s*(\d+(?:\.\d+)?)\s*(thousand|million|billion|trillion|bn|mn|[kmbt])?\s*(\))?$/.exec(t))){
+    var scale={thousand:1e3,k:1e3,million:1e6,m:1e6,mn:1e6,billion:1e9,b:1e9,bn:1e9,trillion:1e12,t:1e12}[m[5]||""]||1;
+    var neg=(m[1]==="("&&m[6]===")")||m[2]==="-";
+    var cur={usd:"$",eur:"€",gbp:"£",jpy:"¥",cny:"¥"}[m[3]]||m[3];
+    return "amt:"+cur+":"+(neg?"-":"")+String(parseFloat(m[4])*scale);
+  }
+  if((m=/^(\d+(?:\.\d+)?)\s*(?:cents?|¢)$/.exec(t))){
+    return "amt:$:"+String(parseFloat(m[1])/100);
+  }
+  if((m=/^(\d+(?:\.\d+)?)\s*(days?|weeks?|months?|quarters?|years?|hours?)$/.exec(t))){
+    return "dur:"+m[2].replace(/s$/,"")+":"+String(parseFloat(m[1]));
+  }
+  if(/^\d+(?:\.\d+)?$/.test(t)) return "num:"+String(parseFloat(t));
+  return t.replace(/\s+/g,"");
+}
 function numChanges(aNums,bNums){
   var kinds=[],byKind={};
   function add(list,side){ list.forEach(function(n){ if(!byKind[n.kind]){ byKind[n.kind]={a:[],b:[]}; kinds.push(n.kind); } byKind[n.kind][side].push(n.value); }); }
@@ -256,6 +387,40 @@ function numChanges(aNums,bNums){
   return out;
 }
 function numChangeText(list){ return list.map(function(c){ return (c.from?c.from:"\u2014")+" \u2192 "+(c.to?c.to:"\u2014"); }).join(", "); }
+/* Number-group coverage (v1.2, same caliber as Transcript Diff v1.2): a changed
+   pair also enters the number group when only its time tokens moved (a maturity
+   year, a quarter, a calendar date) or its spelled-out count moved (two
+   fabrication partners -> five). Years and dates stay noise for extraction, so
+   they never make a sentence a "number sentence" on their own — but when a
+   changed pair's year is the thing that moved, the number group is where a
+   reader checking figures first must see it. Spelled-out counts count only
+   when BOTH sides carry one: "a single partner" -> "two partners" is a wording
+   change already shown in Changed, while two -> five is a count that moved. */
+function timeToks(s){
+  var t=String(s).toLowerCase(),out=[];
+  (t.match(/\b(?:19|20)\d{2}\b/g)||[]).forEach(function(x){ out.push(x); });
+  (t.match(/\bq[1-4]\b/g)||[]).forEach(function(x){ out.push(x); });
+  (t.match(/\b(?:first|second|third|fourth)\s+quarter\b/g)||[]).forEach(function(x){ out.push(x.replace(/\s+/g," ")); });
+  (t.match(new RegExp("\\b(?:"+MONTHS.toLowerCase()+")\\s+\\d{1,2}(?:st|nd|rd|th)?\\b","g"))||[]).forEach(function(x){ out.push(x.replace(/\s+/g," ")); });
+  return out.sort();
+}
+var SPELLED_RE=/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)(?:\s+(?:hundred|thousand|million|billion|trillion|percent|dollars?))?\b/g;
+function spelledToks(s){ return (String(s).toLowerCase().match(SPELLED_RE)||[]).map(function(x){ return x.replace(/\s+/g," "); }).sort(); }
+function tokDiff(a,b){ return a.join("|")!==b.join("|"); }
+function pairNumExtra(a,b){
+  var out=[];
+  var ta=timeToks(a.text),tb=timeToks(b.text);
+  if(tokDiff(ta,tb)){
+    var len=Math.max(ta.length,tb.length);
+    for(var i=0;i<len;i++){ if(ta[i]!==tb[i]) out.push({kind:"time",from:ta[i]||null,to:tb[i]||null}); }
+  }
+  var sa=spelledToks(a.text),sb=spelledToks(b.text);
+  if(sa.length&&sb.length&&tokDiff(sa,sb)){
+    var len2=Math.max(sa.length,sb.length);
+    for(var j=0;j<len2;j++){ if(sa[j]!==sb[j]) out.push({kind:"spelled",from:sa[j]||null,to:sb[j]||null}); }
+  }
+  return out;
+}
 /* Filing boilerplate pattern library: matched sentences are set aside, with the reason. */
 var BOILER=[
   {re:/forward-looking statements/i,why:"forward-looking statements notice"},
@@ -269,6 +434,30 @@ var BOILER=[
   {re:/commission file number/i,why:"cover-page administrative line"}
 ];
 function boilerReason(s){ for(var i=0;i<BOILER.length;i++){ if(BOILER[i].re.test(s)) return BOILER[i].why; } return null; }
+/* Boilerplate promotion (v1.3.3): the drawer is for routine wording, not for
+   substance wearing a boilerplate coat. A boilerplate PAIR is promoted into
+   the main comparison when its spelled-out number moved (eight -> nine
+   billion, same rule as digit numbers and Transcript Diff), when a negation
+   or modal flipped (are not guarantees -> are guarantees; may differ ->
+   will not differ), or when an incorporation-by-reference / website
+   sentence points somewhere else (proxy statement -> annual report).
+   An unpaired boilerplate sentence carrying a spelled-out number is
+   promoted too. Routine year/reference renumbering stays in the drawer. */
+var NEG_MODAL={not:1,no:1,never:1,none:1,cannot:1,"can't":1,"won't":1,"don't":1,"doesn't":1,will:1,may:1,might:1,could:1,shall:1,must:1};
+function negModalToks(s){
+  return (String(s).toLowerCase().replace(/[\u2018\u2019]/g,"'").match(/[a-z']+/g)||[])
+    .filter(function(w){ return NEG_MODAL[w]===1; }).sort();
+}
+function boilerPairPromoted(a,b){
+  var sa=spelledToks(a),sb=spelledToks(b);
+  if((sa.length||sb.length)&&tokDiff(sa,sb)) return true;
+  if(tokDiff(negModalToks(a),negModalToks(b))) return true;
+  if(/incorporated by reference|available on (?:the sec|our) website/i.test(a+" "+b)){
+    if(xrefNorm(a)!==xrefNorm(b)) return true;
+  }
+  return false;
+}
+function boilerSinglePromoted(s){ return spelledToks(s).length>0; }
 /* Cross-reference / fiscal-year rule (v1.1, narrowed): a PAIR goes to the drawer
    only when BOTH sides are pure cross-reference sentences — nothing left after
    references, forms, dates and years are stripped but filing filler words — and
@@ -291,12 +480,22 @@ function isPureXref(s){
 }
 function xrefNorm(s){ return xrefStrip(s).toLowerCase().replace(/\s+/g," ").replace(/[.!?]+$/,"").trim(); }
 function xrefPair(a,b){
+  if(hasSignalNumber(a)||hasSignalNumber(b)) return null; /* v1.2 guard: signal numbers never go to the drawer */
   if(!isPureXref(a)||!isPureXref(b)) return null;
   if(xrefNorm(a)!==xrefNorm(b)) return null;
   return "routine cross-reference / fiscal-year update";
 }
 function wordTokens(s){ return String(s).split(/\s+/).filter(function(x){return x.length;}); }
-function wnorm(w){ return w.toLowerCase().replace(/[^a-z0-9.%$]/g,""); }
+/* v1.2: wnorm keeps sign, accounting parentheses and currency symbols, so
+   -$5 -> $5, ($5 -> $5 and €5 -> ¥5 get del/ins marks instead of vanishing. */
+function wnorm(w){
+  return w.toLowerCase()
+    .replace(/[\u2018\u2019]/g,"'")
+    .replace(/\u2212/g,"-")
+    .replace(/[\u2013\u2014]/g,"-")
+    .replace(/,/g,"")
+    .replace(/[^a-z0-9.%$\-()€£¥']/g,"");
+}
 function wordDiff(a,b){
   var A=wordTokens(a),B=wordTokens(b);
   var an=A.map(wnorm),bn=B.map(wnorm);
@@ -375,32 +574,63 @@ function annotate(doc,prefix){
 function compareFilings(ta,tb){
   var docA=parseDocument(ta),docB=parseDocument(tb);
   annotate(docA,"a"); annotate(docB,"b");
-  if(!docA.sentences.length&&!docB.sentences.length) return {status:"empty"};
-  if(!docA.sentences.length||!docB.sentences.length){
+  if(!docA.sentences.length&&!docB.sentences.length){
+    var hA=docA.sections.map(function(x){ return x.name; }).filter(function(n){ return n!=="Document"; });
+    var hB=docB.sections.map(function(x){ return x.name; }).filter(function(n){ return n!=="Document"; });
+    if(!hA.length&&!hB.length) return {status:"empty"};
+    if(hA.map(normText).join("|")===hB.map(normText).join("|")) return {status:"empty"};
+    /* headings only, and they differ: fall through so the heading
+       comparison below reports the change instead of "nothing". */
+  }
+  if((!docA.sentences.length||!docB.sentences.length)&&
+     (docA.sentences.length||docB.sentences.length)){
     var doc=docA.sentences.length?docA:docB;
     var mainS=[],boilerS=[];
-    doc.sentences.forEach(function(s){ if(s.why) boilerS.push(s); else mainS.push(s); });
+    doc.sentences.forEach(function(s){ if(s.why&&!s.num) boilerS.push(s); else mainS.push(s); });
     return {status:"single",doc:doc,sentences:mainS,boiler:boilerS,which:docA.sentences.length?"earlier":"current"};
   }
-  /* Split boilerplate out of both documents; it never enters the four groups. */
+  /* Split boilerplate out of both documents; it never enters the four groups.
+     v1.2 guard: a sentence carrying a signal number is never boilerplate, even
+     when it matches a boilerplate phrase — "no obligation to update the $8.0
+     billion outlook" is a guidance sentence wearing a boilerplate coat, and it
+     is compared like any other sentence. Pure boilerplate (no signal number)
+     still goes to the drawer, paired old vs new with differences marked. */
   function splitBoiler(doc){
     var main=[],boiler=[];
-    doc.sentences.forEach(function(s){ if(s.why) boiler.push(s); else main.push(s); });
+    doc.sentences.forEach(function(s){ if(s.why&&!s.num) boiler.push(s); else main.push(s); });
     return {main:main,boiler:boiler};
   }
   var sA=splitBoiler(docA),sB=splitBoiler(docB);
   var A=sA.main,B=sB.main;
-  /* Pair boilerplate sentences with each other so a tweak shows as one drawer entry. */
+  /* Pair boilerplate sentences with each other so a tweak shows as one drawer
+     entry — unless the pair (or an unpaired spelled-number sentence) is
+     promoted by boilerPairPromoted/boilerSinglePromoted, in which case it
+     joins the main comparison and counts like any other sentence. */
   var boilerPairs=greedyPairs(sA.boiler,sB.boiler,0.45,function(x,y){ return sim(x.tk,y.tk); });
   var boilerUsedA=new Set(),boilerUsedB=new Set(),drawer=[];
-  boilerPairs.forEach(function(p){ boilerUsedA.add(p.a); boilerUsedB.add(p.b); drawer.push({a:p.a,b:p.b,why:p.a.why||p.b.why,same:normText(p.a.text)===normText(p.b.text)}); });
-  sA.boiler.forEach(function(s){ if(!boilerUsedA.has(s)) drawer.push({a:s,b:null,why:s.why,same:false}); });
-  sB.boiler.forEach(function(s){ if(!boilerUsedB.has(s)) drawer.push({a:null,b:s,why:s.why,same:false}); });
+  boilerPairs.forEach(function(p){
+    boilerUsedA.add(p.a); boilerUsedB.add(p.b);
+    if(boilerPairPromoted(p.a.text,p.b.text)){ A.push(p.a); B.push(p.b); }
+    else drawer.push({a:p.a,b:p.b,why:p.a.why||p.b.why,same:sameText(p.a.text,p.b.text)});
+  });
+  sA.boiler.forEach(function(s){
+    if(boilerUsedA.has(s)) return;
+    if(boilerSinglePromoted(s.text)){ s.spellNum=true; A.push(s); }
+    else drawer.push({a:s,b:null,why:s.why,same:false});
+  });
+  sB.boiler.forEach(function(s){
+    if(boilerUsedB.has(s)) return;
+    if(boilerSinglePromoted(s.text)){ s.spellNum=true; B.push(s); }
+    else drawer.push({a:null,b:s,why:s.why,same:false});
+  });
+  /* Promoted boilerplate must not be filtered back out by paragraph code. */
+  A.forEach(function(s){ if(s.why&&!s.num) s.promoted=true; });
+  B.forEach(function(s){ if(s.why&&!s.num) s.promoted=true; });
   /* Stage 1: coarse paragraph pairing (global, title-independent). */
   function parasOf(list){
     var seen=new Set(),out=[];
     list.forEach(function(s){ if(!seen.has(s.para)){ seen.add(s.para); out.push(s.para); } });
-    out.forEach(function(p){ var tk=[]; p.sentences.forEach(function(s){ if(!s.why) tk=tk.concat(toks(s.text)); }); p._tk=tk; });
+    out.forEach(function(p){ var tk=[]; p.sentences.forEach(function(s){ if(!(s.why&&!s.num&&!s.promoted)) tk=tk.concat(toks(s.text)); }); p._tk=tk; });
     return out;
   }
   var paraPairs=greedyPairs(parasOf(A),parasOf(B),0.35,function(x,y){ return sim(x._tk,y._tk); });
@@ -419,33 +649,101 @@ function compareFilings(ta,tb){
   var leftA=A.filter(function(s){ return !pairByA[s.id]; });
   var leftB=B.filter(function(s){ return !pairByB[s.id]; });
   greedyPairs(leftA,leftB,0.72,function(x,y){ return sim(x.tk,y.tk); }).forEach(function(sp){ addPair(sp.a,sp.b,sp.sm); });
+  /* Heading renames (v1.2): a section heading that was edited, not replaced —
+     "WE EXPECT TO INCUR SUBSTANTIAL LOSSES" -> "WE EXPECT TO ACHIEVE
+     SUBSTANTIAL PROFITS" — used to swallow the change whole: the body sentence
+     under it was identical, so it counted as MOVED and the heading flip was
+     invisible. Now an old-only heading and a new-only heading that are clearly
+     the same heading edited (Dice >= 0.45, the sentence-pairing bar) pair up as
+     a rename: the heading itself becomes a Changed entry, and sentences under
+     it are judged on their own words, not as moved. A sentence that genuinely
+     relocated to a differently-named section is still MOVED. */
+  function sectionNames(doc){
+    var seen={},out=[];
+    doc.sections.forEach(function(sec){ if(sec.name!=="Document"&&!seen[sec.name]){ seen[sec.name]=1; out.push(sec.name); } });
+    return out;
+  }
+  var namesA=sectionNames(docA),namesB=sectionNames(docB);
+  /* Headings that differ only in format (ITEM 7. MANAGEMENT'S... vs
+     Item 7 — Management's...) are the same heading, not a rename. */
+  var normB={};
+  namesB.forEach(function(n){ if(!(normText(n) in normB)) normB[normText(n)]=n; });
+  var headingMap={},headingUsedB={},headingPairs=[];
+  var onlyA=[],onlyB=[];
+  namesA.forEach(function(n){
+    var match=normB[normText(n)];
+    if(match&&!headingUsedB[match]){ headingMap[n]=match; headingUsedB[match]=1; }
+    else onlyA.push(n);
+  });
+  namesB.forEach(function(n){ if(!headingUsedB[n]) onlyB.push(n); });
+  var renameCand=[];
+  onlyA.forEach(function(x){ onlyB.forEach(function(y){
+    var sm=sim(toks(x),toks(y));
+    if(sm>=0.45) renameCand.push({a:x,b:y,sm:sm});
+  }); });
+  renameCand.sort(function(p,q){ return q.sm-p.sm; });
+  renameCand.forEach(function(c){
+    if(headingMap[c.a]||headingUsedB[c.b]) return;
+    headingMap[c.a]=c.b; headingUsedB[c.b]=1; headingPairs.push(c);
+  });
+  /* v1.3.3: an unpaired heading is itself a change, whatever its similarity
+     to anything on the other side. Remaining old/new headings pair up in
+     document order as heading changes (LOSSES -> PROFITS); any excess is a
+     heading gone / heading added entry. Nothing heading-shaped is silent. */
+  var restA=onlyA.filter(function(n){ return !headingMap[n]; });
+  var restB=onlyB.filter(function(n){ return !headingUsedB[n]; });
+  var zipN=Math.min(restA.length,restB.length);
+  for(var zi=0;zi<zipN;zi++){
+    headingMap[restA[zi]]=restB[zi]; headingUsedB[restB[zi]]=1;
+    headingPairs.push({a:restA[zi],b:restB[zi],sm:sim(toks(restA[zi]),toks(restB[zi]))});
+  }
+  var headingGoneNames=restA.slice(zipN);
+  var headingAddedNames=restB.slice(zipN);
   /* Classify. A pair whose words are unchanged but whose section changed is
      MOVED: shown in the redline, listed on its own in the audit view, and NOT
      counted as a change. A pure cross-reference / fiscal-year pair goes to the
      boilerplate drawer instead of Changed. */
   var changed=[],gone=[],added=[],movedList=[],same=0;
   pairs.forEach(function(p){
-    if(normText(p.a.text)===normText(p.b.text)){
+    if(p.moved&&headingMap[p.a.section]===p.b.section) p.moved=false; /* same section, heading edited */
+    if(sameText(p.a.text,p.b.text)){
       if(p.moved){ p.kind="moved"; movedList.push(p); }
       else { p.kind="same"; same++; }
       return;
     }
     var xw=xrefPair(p.a.text,p.b.text);
     if(xw){ p.kind="boiler"; drawer.push({a:p.a,b:p.b,why:xw,same:false}); return; }
-    p.kind="changed"; p.numChanges=numChanges(p.a.nums,p.b.nums); changed.push(p);
+    p.kind="changed"; p.numChanges=numChanges(p.a.nums,p.b.nums).concat(pairNumExtra(p.a,p.b)); changed.push(p);
+  });
+  headingPairs.forEach(function(c){
+    var ha={text:c.a,section:c.a,nums:extractSignalNumbers(c.a)};
+    var hb={text:c.b,section:c.b,nums:extractSignalNumbers(c.b)};
+    ha.num=ha.nums.length>0; hb.num=hb.nums.length>0;
+    var hp={a:ha,b:hb,sm:c.sm,moved:false,heading:true,kind:"changed"};
+    hp.numChanges=numChanges(ha.nums,hb.nums).concat(pairNumExtra(ha,hb));
+    changed.push(hp);
   });
   A.forEach(function(s){ if(!pairByA[s.id]) gone.push(s); });
   B.forEach(function(s){ if(!pairByB[s.id]) added.push(s); });
+  headingGoneNames.forEach(function(n){
+    var h={text:n,section:n,heading:true,nums:extractSignalNumbers(n)};
+    h.num=h.nums.length>0; gone.push(h);
+  });
+  headingAddedNames.forEach(function(n){
+    var h={text:n,section:n,heading:true,nums:extractSignalNumbers(n)};
+    h.num=h.nums.length>0; added.push(h);
+  });
   changed.forEach(function(p,i){ p.auditId="audit-changed-"+i; });
   movedList.forEach(function(p,i){ p.auditId="audit-moved-"+i; });
   gone.forEach(function(s,i){ s.auditId="audit-gone-"+i; });
   added.forEach(function(s,i){ s.auditId="audit-new-"+i; });
   /* Number group (overlapping, as in Transcript Diff): any entry carrying a
-     signal number on either side. A number change is also a change. */
+     signal number on either side, plus (v1.2) a changed pair whose year, date,
+     quarter or spelled-out count moved. A number change is also a change. */
   var numberGroup=[];
-  changed.forEach(function(p){ if(p.a.num||p.b.num) numberGroup.push({kind:"changed",pair:p}); });
-  gone.forEach(function(s){ if(s.num) numberGroup.push({kind:"gone",a:s}); });
-  added.forEach(function(s){ if(s.num) numberGroup.push({kind:"new",b:s}); });
+  changed.forEach(function(p){ if(p.a.num||p.b.num||(p.numChanges&&p.numChanges.length)) numberGroup.push({kind:"changed",pair:p}); });
+  gone.forEach(function(s){ if(s.num||s.spellNum) numberGroup.push({kind:"gone",a:s}); });
+  added.forEach(function(s){ if(s.num||s.spellNum) numberGroup.push({kind:"new",b:s}); });
   numberGroup.forEach(function(e,i){ e.auditId="audit-num-"+i; });
   /* One shared counts object: the overview band and both views all read these numbers. */
   var counts={changed:changed.length,gone:gone.length,added:added.length,numbers:numberGroup.length,moved:movedList.length,same:same};
@@ -458,16 +756,21 @@ function compareFilings(ta,tb){
   added.forEach(function(s){ bump(s.section); });
   var distribution=distOrder.map(function(sec){ return {section:sec,count:distMap[sec],slug:slugify(sec)}; });
   /* Redline model: the new document in original order, gone sentences reinserted at their anchor. */
-  var redline=buildRedline(docA,docB,pairByA,pairByB,gone);
+  var redline=buildRedline(docA,docB,pairByA,pairByB,gone.filter(function(s){ return !s.heading; }),
+    changed.filter(function(p){ return p.heading; }),
+    gone.filter(function(s){ return s.heading; }),
+    added.filter(function(s){ return s.heading; }));
   return {status:"done",docA:docA,docB:docB,changed:changed,gone:gone,added:added,moved:movedList,numberGroup:numberGroup,counts:counts,distribution:distribution,drawer:drawer,redline:redline,same:same};
 }
-function buildRedline(docA,docB,pairByA,pairByB,gone){
+function buildRedline(docA,docB,pairByA,pairByB,gone,headingPairs,headingGone,headingAdded){
+  var headingByNew={};
+  (headingPairs||[]).forEach(function(p){ headingByNew[p.b.section]=p; });
   var blocks=[];
   docB.sections.forEach(function(sec){
     sec.paras.forEach(function(p){
       var items=[];
       p.sentences.forEach(function(s){
-        if(s.why) return; /* boilerplate lives in the drawer */
+        if(s.why&&!s.num&&!s.promoted) return; /* pure boilerplate lives in the drawer; promoted/signal sentences stay */
         var pr=pairByB[s.id];
         if(!pr) items.push({type:"new",b:s,auditId:s.auditId});
         else if(pr.kind==="boiler") return; /* cross-reference pair: drawer, not the redline */
@@ -475,8 +778,24 @@ function buildRedline(docA,docB,pairByA,pairByB,gone){
         else if(pr.kind==="moved") items.push({type:"moved",pair:pr,auditId:pr.auditId});
         else items.push({type:"changed",pair:pr,auditId:pr.auditId});
       });
-      if(items.length) blocks.push({section:sec.name,para:p,items:items,synthetic:false});
+      if(items.length) blocks.push({section:sec.name,para:p,items:items,synthetic:false,headingPair:headingByNew[sec.name]||null});
     });
+  });
+  /* A renamed heading whose section produced no block still shows in the redline. */
+  (headingPairs||[]).forEach(function(p){
+    if(!blocks.some(function(bl){ return bl.section===p.b.section; })){
+      blocks.push({section:p.b.section,para:null,items:[],synthetic:true,headingPair:p});
+    }
+  });
+  /* Heading gone/added entries get their own synthetic redline blocks. */
+  (headingGone||[]).forEach(function(h){
+    blocks.push({section:h.section,para:null,synthetic:true,headingGone:h,
+      items:[{type:"goneBlock",items:[h]}]});
+  });
+  (headingAdded||[]).forEach(function(h){
+    if(!blocks.some(function(bl){ return bl.section===h.section; })){
+      blocks.push({section:h.section,para:null,synthetic:true,headingAdded:h,items:[]});
+    }
   });
   /* Group consecutive gone sentences from one old paragraph into one block. */
   var gblocks=[];
@@ -525,19 +844,501 @@ function buildSummary(res,title){
   }
   if(res.changed.length){
     L.push(""); L.push("[Changed]");
-    res.changed.forEach(function(p){ L.push("- "+(p.moved?"[moved: "+p.a.section+" -> "+p.b.section+"] ":"")+p.a.text+"  ->  "+p.b.text); });
+    res.changed.forEach(function(p){ L.push("- "+(p.heading?"[heading] ":"")+(p.moved?"[moved: "+p.a.section+" -> "+p.b.section+"] ":"")+p.a.text+"  ->  "+p.b.text); });
   }
   if(res.moved.length){
     L.push(""); L.push("[Moved — same words, different section; not counted as changes]");
     res.moved.forEach(function(p){ L.push("- "+p.a.section+" -> "+p.b.section+": "+p.b.text); });
   }
-  if(res.gone.length){ L.push(""); L.push("[Gone]"); res.gone.forEach(function(s){ L.push("- "+s.text); }); }
-  if(res.added.length){ L.push(""); L.push("[New]"); res.added.forEach(function(s){ L.push("- "+s.text); }); }
+  if(res.gone.length){ L.push(""); L.push("[Gone]"); res.gone.forEach(function(s){ L.push("- "+(s.heading?"[heading] ":"")+s.text); }); }
+  if(res.added.length){ L.push(""); L.push("[New]"); res.added.forEach(function(s){ L.push("- "+(s.heading?"[heading] ":"")+s.text); }); }
   if(res.drawer.length){
     L.push(""); L.push("[Boilerplate set aside: "+res.drawer.length+"]");
-    res.drawer.forEach(function(d){ L.push("- ("+d.why+") "+(d.b?d.b.text:d.a.text)); });
+    res.drawer.forEach(function(d){ L.push("- ("+d.why+") "+(d.a&&d.b&&!d.same?d.a.text+"  ->  "+d.b.text:(d.b?d.b.text:d.a.text))); });
   }
   return L.join("\n");
+}
+/* ============ Export reports (v1.3.3) ============
+   Pure builders over a compareFilings result; no DOM, no network.
+   meta (all optional): {title, date (Date | string | timestamp),
+   sectionLabel, mode, selectedItem, aStub, bStub,
+   aDateLabel, bDateLabel}. A non-"done" result has no report: "". */
+function csvEscape(v){
+  var s=String(v===null||v===undefined?"":v);
+  if(/^[=+@\t\r]/.test(s)) s="'"+s; /* spreadsheet formula guard */
+  if(/[",\r\n]/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function reportDateText(meta){
+  var d=meta&&meta.date;
+  if(!d) d=new Date();
+  if(typeof d==="string") return d;
+  var dt=(d instanceof Date)?d:new Date(d);
+  if(isNaN(dt.getTime())) return String(d);
+  return dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate())+" "+
+    pad2(dt.getHours())+":"+pad2(dt.getMinutes());
+}
+function reportFilename(ext,when){
+  var d=when?((when instanceof Date)?when:new Date(when)):new Date();
+  if(isNaN(d.getTime())) d=new Date();
+  var stamp=d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+"-"+
+    pad2(d.getHours())+pad2(d.getMinutes());
+  return "filing-diff-report-"+stamp+"."+String(ext||"md").replace(/^\./,"");
+}
+function reportSectionText(meta){
+  meta=meta||{};
+  var s=meta.sectionLabel||
+    (meta.selectedItem?"Item "+meta.selectedItem:"Whole text (no section alignment)");
+  if(meta.aStub||meta.bStub){
+    var side=(meta.aStub&&meta.bStub)?"both sides":(meta.aStub?"the earlier side":"the later side");
+    s+=" — reference stub on "+side+" (it only points to pages elsewhere in the filing)";
+  }
+  return String(s).replace(/\s+/g," ").trim();
+}
+function pairAnnotation(p){
+  var parts=[];
+  if(p.heading) parts.push("HEADING");
+  if(p.moved) parts.push("MOVED "+p.a.section+" \u2192 "+p.b.section);
+  if(p.numChanges&&p.numChanges.length) parts.push(numChangeText(p.numChanges));
+  else if(p.a.num||p.b.num) parts.push("NUMBER");
+  return parts.join("; ");
+}
+function buildMarkdownReport(res,meta){
+  if(!res||res.status!=="done") return "";
+  meta=meta||{};
+  function txt(s){ return String(s===null||s===undefined?"":s).replace(/\s+/g," ").trim(); }
+  var title=txt(meta.title)||"Untitled comparison";
+  var c=res.counts,drawer=res.drawer||[];
+  var headings=res.changed.filter(function(p){ return p.heading; });
+  var L=[];
+  L.push("# Filing Diff v1.3.3 — "+title);
+  L.push("");
+  L.push("Generated: "+reportDateText(meta));
+  L.push("Generated locally — nothing was uploaded.");
+  L.push("Section compared: "+reportSectionText(meta));
+  if(meta.aDateLabel) L.push("Earlier filing: "+txt(meta.aDateLabel));
+  if(meta.bDateLabel) L.push("Later filing: "+txt(meta.bDateLabel));
+  L.push("");
+  L.push("## Counts");
+  L.push("");
+  L.push("| Group | Count |");
+  L.push("| --- | ---: |");
+  L.push("| Changed | "+c.changed+" |");
+  L.push("| Gone | "+c.gone+" |");
+  L.push("| Added | "+c.added+" |");
+  L.push("| Number sentences | "+c.numbers+" |");
+  L.push("| Unchanged | "+c.same+" |");
+  L.push("| Moved | "+c.moved+" |");
+  L.push("| Boilerplate set aside | "+drawer.length+" |");
+  if(res.distribution&&res.distribution.length){
+    L.push("");
+    L.push("Changes by section: "+res.distribution.map(function(d){
+      return txt(d.section)+" ("+d.count+")";
+    }).join("; "));
+  }
+  L.push("");
+  L.push("## Changed pairs ("+res.changed.length+")");
+  if(!res.changed.length) L.push("\nNone.");
+  res.changed.forEach(function(p,i){
+    var tags=(p.heading?" [HEADING]":"")+(p.moved?" [MOVED]":"")+
+      ((p.a.num||p.b.num)?" [NUMBER]":"");
+    L.push("");
+    L.push("### "+(i+1)+"."+tags+" "+txt(p.moved?p.a.section+" \u2192 "+p.b.section:p.b.section));
+    L.push("- Old: "+txt(p.a.text));
+    L.push("- New: "+txt(p.b.text));
+    if(p.numChanges&&p.numChanges.length) L.push("- Numbers: "+numChangeText(p.numChanges));
+  });
+  L.push("");
+  L.push("## Heading renames ("+headings.length+")");
+  L.push("");
+  if(!headings.length) L.push("None.");
+  headings.forEach(function(p){ L.push("- "+txt(p.a.text)+" \u2192 "+txt(p.b.text)); });
+  L.push("");
+  L.push("## Gone ("+res.gone.length+")");
+  L.push("");
+  if(!res.gone.length) L.push("None.");
+  res.gone.forEach(function(s){
+    L.push("- ("+txt(s.section)+") "+txt(s.text)+
+      (s.num?" [Numbers: "+s.nums.map(function(n){ return n.value; }).join(", ")+"]":""));
+  });
+  L.push("");
+  L.push("## Added ("+res.added.length+")");
+  L.push("");
+  if(!res.added.length) L.push("None.");
+  res.added.forEach(function(s){
+    L.push("- ("+txt(s.section)+") "+txt(s.text)+
+      (s.num?" [Numbers: "+s.nums.map(function(n){ return n.value; }).join(", ")+"]":""));
+  });
+  L.push("");
+  L.push("## Moved ("+res.moved.length+")");
+  L.push("");
+  if(!res.moved.length) L.push("None.");
+  res.moved.forEach(function(p){
+    L.push("- "+txt(p.a.section)+" \u2192 "+txt(p.b.section)+": "+txt(p.b.text));
+  });
+  L.push("");
+  L.push("## Boilerplate set aside ("+drawer.length+")");
+  L.push("");
+  if(!drawer.length) L.push("None.");
+  drawer.forEach(function(d){
+    var body=(d.a&&d.b&&!d.same)?txt(d.a.text)+" \u2192 "+txt(d.b.text):txt(d.b?d.b.text:d.a.text);
+    L.push("- ("+txt(d.why)+") "+body);
+  });
+  L.push("");
+  L.push("---");
+  L.push("Filing Diff v1.3.3 · MiaoBuilds No.004 · Generated locally — nothing was uploaded.");
+  return L.join("\n")+"\n";
+}
+function buildCsvReport(res){
+  if(!res||res.status!=="done") return "";
+  var rows=[["type","annotation","old","new"]];
+  res.changed.forEach(function(p){
+    rows.push([p.heading?"heading":"changed",pairAnnotation(p),p.a.text,p.b.text]);
+  });
+  res.gone.forEach(function(s){
+    rows.push([s.heading?"heading-gone":"gone",s.num?s.nums.map(function(n){ return n.value; }).join(", "):"",s.text,""]);
+  });
+  res.added.forEach(function(s){
+    rows.push([s.heading?"heading-added":"added",s.num?s.nums.map(function(n){ return n.value; }).join(", "):"","",s.text]);
+  });
+  res.moved.forEach(function(p){
+    rows.push(["moved","MOVED "+p.a.section+" \u2192 "+p.b.section,p.a.text,p.b.text]);
+  });
+  (res.drawer||[]).forEach(function(d){
+    rows.push(["boilerplate",d.why,d.a?d.a.text:"",d.b?d.b.text:""]);
+  });
+  return rows.map(function(r){ return r.map(csvEscape).join(","); }).join("\r\n")+"\r\n";
+}
+/* ============ Smarter input (v1.3, hardened in v1.3.1 against real EDGAR
+   files): file text, HTML stripping, whole-filing section extraction,
+   cover-date ordering. Pure logic, DOM-independent.
+   The diff engine above is unchanged from v1.2. ============ */
+function decodeEntities(s){
+  var named={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" ",mdash:"\u2014",ndash:"\u2013",hellip:"\u2026",rsquo:"\u2019",lsquo:"\u2018",rdquo:"\u201d",ldquo:"\u201c",copy:"\u00a9",reg:"\u00ae",trade:"\u2122",deg:"\u00b0",middot:"\u00b7",bull:"\u2022",euro:"\u20ac",pound:"\u00a3",yen:"\u00a5",cent:"\u00a2",sect:"\u00a7",para:"\u00b6",times:"\u00d7",divide:"\u00f7",minus:"\u2212",le:"\u2264",ge:"\u2265",ne:"\u2260",approx:"\u2248",infin:"\u221e",alpha:"\u03b1",beta:"\u03b2",Delta:"\u0394"};
+  return String(s||"").replace(/&(#x[0-9a-fA-F]+|#\d+|[A-Za-z]+);/g,function(m,body){
+    if(body.charAt(0)==="#"){
+      var code=(body.charAt(1)==="x"||body.charAt(1)==="X")?parseInt(body.slice(2),16):parseInt(body.slice(1),10);
+      if(isFinite(code)&&code>0&&code<0x110000){ try{ return String.fromCodePoint(code); }catch(e){ return m; } }
+      return m;
+    }
+    return (body in named)?named[body]:m;
+  });
+}
+function isHtmlText(s){
+  var head=String(s||"").slice(0,8000);
+  if(/<\s*(?:!doctype|html|head|body)\b/i.test(head)) return true;
+  var tags=head.match(/<\/?[a-z][^>]*>/gi);
+  return !!tags&&tags.length>=20;
+}
+/* Real EDGAR HTML opens with a hidden Inline XBRL block (ix:header, usually
+   inside a display:none div) holding 10k-200k+ chars of context text that
+   never renders. Left in, it buries the cover page (cover-date detection
+   failed 0/14 on real 10-Ks) and pollutes section bodies, so hidden blocks
+   are removed before any other stripping. Visible ix:nonNumeric facts are
+   untouched: only the header/hidden containers go. */
+function removeHiddenHtml(t){
+  t=t.replace(/<ix:header\b[\s\S]*?<\/ix:header\s*>/gi," ");
+  t=t.replace(/<ix:hidden\b[\s\S]*?<\/ix:hidden\s*>/gi," ");
+  var re=/<([a-z][a-z0-9]*)\b[^>]*\bstyle\s*=\s*(?:"[^"]*display\s*:\s*none[^"]*"|'[^']*display\s*:\s*none[^']*'|[^\s>]*display\s*:\s*none[^\s>]*)[^>]*>/gi;
+  var out="",last=0,m;
+  while((m=re.exec(t))!==null){
+    if(m.index<last) continue;
+    if(/\/>$/.test(m[0])){ out+=t.slice(last,m.index)+" "; last=m.index+m[0].length; continue; }
+    var tag=m[1].toLowerCase(),depth=1,end=-1;
+    var tagRe=new RegExp("<(/?)"+tag+"\\b[^>]*>","gi");
+    tagRe.lastIndex=re.lastIndex;
+    var tm;
+    while((tm=tagRe.exec(t))!==null){
+      if(tm[1]){ depth--; if(depth===0){ end=tagRe.lastIndex; break; } }
+      else if(!/\/>$/.test(tm[0])) depth++;
+    }
+    if(end<0) break; /* unbalanced markup: leave the rest untouched */
+    out+=t.slice(last,m.index)+" ";
+    last=end; re.lastIndex=end;
+  }
+  return out+t.slice(last);
+}
+function stripHtmlToText(html){
+  var t=String(html||"");
+  t=t.replace(/<!--[\s\S]*?-->/g," ");
+  t=removeHiddenHtml(t);
+  t=t.replace(/<(script|style|head)\b[\s\S]*?<\/\1\s*>/gi," ");
+  t=t.replace(/<br\s*\/?>/gi,"\n");
+  t=t.replace(/<\/(?:p|div|tr|li|h[1-6]|table|section|article|blockquote|pre)>/gi,"\n");
+  t=t.replace(/<\/(?:td|th)>/gi," ");
+  t=t.replace(/<[^>]+>/g,"");
+  t=decodeEntities(t).replace(/\u00a0/g," ");
+  var lines=t.split(/\r?\n/).map(function(l){ return l.replace(/[ \t]+/g," ").trim(); });
+  var out=[],blank=false;
+  lines.forEach(function(l){
+    if(!l){ if(!blank&&out.length) out.push(""); blank=true; }
+    else { out.push(l); blank=false; }
+  });
+  return out.join("\n").trim();
+}
+/* Pasted or dropped content may be a raw HTML filing; convert it to text.
+   Plain text passes through untouched. */
+function prepareInputText(text,filename){
+  var s=String(text||"");
+  if(/\.html?$/i.test(String(filename||""))||isHtmlText(s)) return stripHtmlToText(s);
+  return s;
+}
+/* --- Whole-filing section extraction ---
+   Item headings are recognised line by line ("ITEM 7.", "Item 7 —",
+   "Item 1A. Risk Factors"). Table-of-contents lines are rejected (dot
+   leaders, trailing page numbers), sentence-like cross-references are
+   rejected (long lines, mostly-lowercase titles), and when an Item number
+   occurs more than once the occurrence followed by the most body text
+   wins — that is the real section, not the contents entry. */
+var ITEM_TITLES={"1":"Business","1A":"Risk Factors","1B":"Unresolved Staff Comments","1C":"Cybersecurity","2":"Properties","3":"Legal Proceedings","4":"Mine Safety Disclosures","5":"Market for Registrant's Common Equity","6":"[Reserved]","7":"Management's Discussion and Analysis","7A":"Quantitative and Qualitative Disclosures About Market Risk","8":"Financial Statements and Supplementary Data","9":"Changes in and Disagreements With Accountants","9A":"Controls and Procedures","9B":"Other Information","9C":"Disclosure Regarding Foreign Jurisdictions","10":"Directors, Executive Officers and Corporate Governance","11":"Executive Compensation","12":"Security Ownership of Certain Beneficial Owners","13":"Certain Relationships and Related Transactions","14":"Principal Accountant Fees and Services","15":"Exhibit and Financial Statement Schedules","16":"Form 10-K Summary"};
+function itemHeadingInfo(line){
+  var raw=String(line||"");
+  if(raw.length>140) return null;
+  var m=/^\s*item\s+(\d{1,2})([a-z])?\b\s*[.\-—–:)]?\s*(.*)$/i.exec(raw);
+  if(!m) return null;
+  var item=m[1]+(m[2]?m[2].toUpperCase():"");
+  var title=(m[3]||"").trim();
+  if(/\.{3,}|…|\.\s\.\s\./.test(raw)) return null; /* dot leaders: contents line */
+  if(title.length>3&&/\s\d{1,3}$/.test(title)) return null; /* trailing page number */
+  if(/^(of|in|under|to|for)\b/i.test(title)) return null; /* "Item 7 of Part II ..." */
+  var words=title.split(/\s+/).filter(function(w){ return w.length; });
+  if(words.length>16) return null;
+  if(words.length>=5){
+    var lower=words.filter(function(w){ return /^[a-z]/.test(w); }).length;
+    if(lower/words.length>0.6) return null; /* sentence, not a heading */
+  }
+  title=title.replace(/[.\s]+$/,"");
+  return {item:item,title:title||ITEM_TITLES[item]||"",rawTitle:title};
+}
+/* v1.3.1 heading selection, from real-file stress testing: max-bodyChars
+   alone picks table-of-contents chunks (split-line TOC entries whose page
+   number sits on its own line) and running page headers (a bare "Item 7"
+   repeated on every MD&A/notes page). Candidates are now scored — titled
+   headings beat bare ones, repeated bare lines are dropped as page
+   headers, TOC-like candidates (page number on a following line) are
+   penalised — and one candidate per Item is chosen by dynamic programming
+   so chosen Items stay in canonical order down the document. */
+var ITEM_ORDER=["1","1A","1B","1C","2","3","4","5","6","7","7A","8","9","9A","9B","9C","10","11","12","13","14","15","16"];
+function itemRank(item){ var i=ITEM_ORDER.indexOf(item); return i<0?99:i; }
+/* A short section that only points elsewhere ("appears on pages 46-160",
+   "set forth in ... included in this Annual Report") is a reference stub:
+   the real content lives outside the Item structure. Label it, and never
+   let it become the silent default comparison. */
+function isStubSection(secText){
+  var s=String(secText||"");
+  if(s.length>=600) return false;
+  return /incorporated by reference|appears? on pages?\b|set forth (?:in|on)\b|included (?:in|on) pages?\b|refer to [^.]{0,100}\bpages?\b/i.test(s);
+}
+function detectSections(text){
+  var lines=String(text||"").split(/\r?\n/);
+  function nextNonblank(i){
+    for(var j=i+1;j<lines.length;j++){ if(lines[j].trim()) return j; }
+    return -1;
+  }
+  function titleLike(line,item){
+    /* Split-line headings carry the standard Item title on the next line.
+       Anything else after a bare "Item N" is a running page header followed
+       by a subheading ("Item 7" / "Income Taxes"), not a heading. */
+    var s=line.trim().toLowerCase().replace(/’/g,"'");
+    if(!s||s.length>110) return false;
+    var known=(ITEM_TITLES[item]||"").toLowerCase().split(/\s+/).slice(0,2).join(" ");
+    return !!known&&s.indexOf(known)===0;
+  }
+  var cands=[];
+  lines.forEach(function(line,i){
+    var info=itemHeadingInfo(line);
+    if(!info) return;
+    var c={item:info.item,title:info.title,line:i,titled:!!info.rawTitle,toc:false};
+    var n1=nextNonblank(i);
+    if(!c.titled&&n1>=0&&titleLike(lines[n1],c.item)){
+      var n2=nextNonblank(n1);
+      if(n2>=0&&/^\d{1,3}$/.test(lines[n2].trim())){
+        c.toc=true; /* split-line contents entry: title, then page number */
+      }else{
+        c.titled=true; c.title=lines[n1].trim().replace(/[.\s]+$/,"");
+      }
+    }else if(c.titled&&n1>=0&&/^\d{1,3}$/.test(lines[n1].trim())){
+      c.toc=true; /* titled contents entry, page number on the next line */
+    }
+    cands.push(c);
+  });
+  if(!cands.length) return [];
+  /* Repeated bare "Item N" lines are running page headers, not headings. */
+  var bareCount={},titledCount={};
+  cands.forEach(function(c){
+    if(c.titled) titledCount[c.item]=(titledCount[c.item]||0)+1;
+    else bareCount[c.item]=(bareCount[c.item]||0)+1;
+  });
+  var keptBareFallback={};
+  cands=cands.filter(function(c){
+    if(!c.titled&&(bareCount[c.item]||0)>=3){
+      if(titledCount[c.item]) return false;
+      if(keptBareFallback[c.item]) return false;
+      keptBareFallback[c.item]=1; return true;
+    }
+    return true;
+  });
+  /* Drop TOC-like candidates when the Item has a real alternative. */
+  var altCount={};
+  cands.forEach(function(c){ if(!c.toc) altCount[c.item]=(altCount[c.item]||0)+1; });
+  cands=cands.filter(function(c){ return !c.toc||!altCount[c.item]; });
+  cands.forEach(function(c,idx){
+    var end=(idx+1<cands.length)?cands[idx+1].line:lines.length;
+    c.bodyChars=lines.slice(c.line+1,end).join("\n").trim().length;
+    c.score=(c.titled?30:-10)+Math.min(50,10*Math.log10(c.bodyChars+1))-(c.toc?45:0)-c.line*1e-6;
+  });
+  /* One candidate per Item, canonical Item order, lines increasing: DP. */
+  var items=[];
+  cands.forEach(function(c){ if(items.indexOf(c.item)<0) items.push(c.item); });
+  items.sort(function(a,b){ return itemRank(a)-itemRank(b); });
+  var byItem={};
+  items.forEach(function(it){ byItem[it]=cands.filter(function(c){ return c.item===it; }); });
+  var dp={}; /* item -> [{cand,total,prev}] aligned with byItem[item]; skip = prev state */
+  var prevStates=[{cand:null,total:0,line:-1}];
+  items.forEach(function(it){
+    var states=prevStates.slice(); /* skipping this Item */
+    byItem[it].forEach(function(c){
+      var bestPrev=null;
+      prevStates.forEach(function(p){
+        if(p.line<c.line&&(!bestPrev||p.total>bestPrev.total)) bestPrev=p;
+      });
+      if(bestPrev&&c.score>0) states.push({cand:c,total:bestPrev.total+c.score,line:c.line,prev:bestPrev});
+    });
+    dp[it]=states; prevStates=states;
+  });
+  var finalState=prevStates[0];
+  prevStates.forEach(function(p){ if(p.total>finalState.total) finalState=p; });
+  var chosen=[];
+  for(var st=finalState;st;st=st.prev){ if(st.cand) chosen.push(st.cand); }
+  /* Order fallback (v1.3.3): the DP keeps canonical Item order, so a filing
+     whose Items arrive out of order (10-Q, 20-F, pasted excerpts) lost the
+     out-of-order section whole and then misreported it as found only on the
+     other side. A titled, non-TOC candidate for an Item the DP skipped is
+     now admitted anyway and flagged, so the section still pairs. */
+  var chosenItems={};
+  chosen.forEach(function(c){ chosenItems[c.item]=1; });
+  items.forEach(function(it){
+    if(chosenItems[it]) return;
+    var pool=byItem[it].filter(function(c){ return c.titled&&!c.toc&&c.score>0; });
+    if(!pool.length) return;
+    pool.sort(function(x,y){ return y.score-x.score; });
+    pool[0].orderAnomaly=true;
+    chosen.push(pool[0]); chosenItems[it]=1;
+  });
+  chosen.sort(function(a,b){ return a.line-b.line; });
+  return chosen.map(function(c,idx){
+    var end=(idx+1<chosen.length)?chosen[idx+1].line:lines.length;
+    var secText=lines.slice(c.line,end).join("\n").trim();
+    return {item:c.item,title:c.title,heading:lines[c.line].trim(),text:secText,
+      chars:secText.length,stub:isStubSection(secText),orderAnomaly:!!c.orderAnomaly};
+  });
+}
+function alignSections(aSecs,bSecs){
+  var byItem={};
+  bSecs.forEach(function(s){ byItem[s.item]=s; });
+  var pairs=[];
+  aSecs.forEach(function(a){
+    if(byItem[a.item]) pairs.push({item:a.item,title:a.title||byItem[a.item].title,a:a,b:byItem[a.item]});
+  });
+  pairs.sort(function(x,y){ return itemRank(x.item)-itemRank(y.item); });
+  return pairs;
+}
+/* --- Cover-date ordering ---
+   Only explicit cover/header phrases in the first part of the text count:
+   "For the fiscal year ended December 31, 2025", "period ended ...",
+   "Filing Date: ...". Dates buried in the body never trigger a swap. */
+var MONTH_NUM={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+function pad2(n){ return (n<10?"0":"")+n; }
+var MONTH_ABBR={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+var MONTH_NAME=["","January","February","March","April","May","June","July","August","September","October","November","December"];
+function monthNum(w){
+  var k=String(w).toLowerCase().replace(/\.$/,"");
+  return MONTH_NUM[k]||MONTH_ABBR[k]||0;
+}
+function detectFilingDate(text){
+  var head=String(text||"").slice(0,12000);
+  var MON="(?:"+MONTHS+"|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\\.?";
+  var PRE="(?:fiscal year|transition period|quarterly period|period|quarter|year)\\s+ended\\s+(?:on\\s+)?";
+  var m=new RegExp(PRE+"("+MON+")\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})","i").exec(head);
+  if(m&&monthNum(m[1])) return {date:m[3]+"-"+pad2(monthNum(m[1]))+"-"+pad2(+m[2]),label:MONTH_NAME[monthNum(m[1])]+" "+(+m[2])+", "+m[3]};
+  m=new RegExp(PRE+"(\\d{1,2})(?:st|nd|rd|th)?\\s+("+MON+")\\s+(\\d{4})","i").exec(head);
+  if(m&&monthNum(m[2])) return {date:m[3]+"-"+pad2(monthNum(m[2]))+"-"+pad2(+m[1]),label:MONTH_NAME[monthNum(m[2])]+" "+(+m[1])+", "+m[3]};
+  m=new RegExp(PRE+"(\\d{4})-(\\d{2})-(\\d{2})","i").exec(head);
+  if(m) return {date:m[1]+"-"+m[2]+"-"+m[3],label:m[1]+"-"+m[2]+"-"+m[3]};
+  m=/period of report\s*:?\s*(\d{4})-(\d{2})-(\d{2})/i.exec(head);
+  if(m) return {date:m[1]+"-"+m[2]+"-"+m[3],label:m[1]+"-"+m[2]+"-"+m[3]};
+  m=new RegExp("period of report\\s*:?\\s*("+MON+")\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})","i").exec(head);
+  if(m&&monthNum(m[1])) return {date:m[3]+"-"+pad2(monthNum(m[1]))+"-"+pad2(+m[2]),label:MONTH_NAME[monthNum(m[1])]+" "+(+m[2])+", "+m[3]};
+  m=new RegExp("period of report\\s*:?\\s*(\\d{1,2})(?:st|nd|rd|th)?\\s+("+MON+")\\s+(\\d{4})","i").exec(head);
+  if(m&&monthNum(m[2])) return {date:m[3]+"-"+pad2(monthNum(m[2]))+"-"+pad2(+m[1]),label:MONTH_NAME[monthNum(m[2])]+" "+(+m[1])+", "+m[3]};
+  m=new RegExp("filing date\\s*:?\\s*("+MON+")\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})","i").exec(head);
+  if(m&&monthNum(m[1])) return {date:m[3]+"-"+pad2(monthNum(m[1]))+"-"+pad2(+m[2]),label:"filed "+MONTH_NAME[monthNum(m[1])]+" "+(+m[2])+", "+m[3]};
+  m=new RegExp("filing date\\s*:?\\s*(\\d{1,2})(?:st|nd|rd|th)?\\s+("+MON+")\\s+(\\d{4})","i").exec(head);
+  if(m&&monthNum(m[2])) return {date:m[3]+"-"+pad2(monthNum(m[2]))+"-"+pad2(+m[1]),label:"filed "+MONTH_NAME[monthNum(m[2])]+" "+(+m[1])+", "+m[3]};
+  m=/filing date\s*:?\s*(\d{4})-(\d{2})-(\d{2})/i.exec(head);
+  if(m) return {date:m[1]+"-"+m[2]+"-"+m[3],label:"filed "+m[1]+"-"+m[2]+"-"+m[3]};
+  m=/for the fiscal year ended\s+(?:on\s+)?(\d{4})\b/i.exec(head);
+  if(m) return {date:m[1]+"-12-31",label:"fiscal "+m[1]};
+  return null;
+}
+function orderByDate(aText,bText){
+  var da=detectFilingDate(aText),db=detectFilingDate(bText);
+  return {aDate:da,bDate:db,swapped:!!(da&&db&&da.date>db.date)};
+}
+/* Plan one comparison from raw inputs: strip HTML, order old/new by cover
+   date, and when either side looks like a whole filing (2+ Item sections)
+   align same-numbered sections and pick one pair to compare — the user's
+   pick if valid, else Item 7 if present, else the largest common section.
+   Otherwise the whole texts are compared exactly as in v1.2. */
+function planComparison(rawA,rawB,selectedItem){
+  var a=prepareInputText(rawA),b=prepareInputText(rawB);
+  var ord=orderByDate(a,b),aDate=ord.aDate,bDate=ord.bDate,swapped=false;
+  if(ord.swapped){
+    var t=a; a=b; b=t;
+    var td=aDate; aDate=bDate; bDate=td;
+    swapped=true;
+  }
+  var aSecs=detectSections(a),bSecs=detectSections(b);
+  var pairs=alignSections(aSecs,bSecs);
+  var whole=(aSecs.length>=2||bSecs.length>=2)&&pairs.length>0;
+  var orderUnverified=!(aDate&&bDate);
+  if(!whole){
+    return {mode:"whole",swapped:swapped,aDate:aDate,bDate:bDate,pairs:[],
+      onlyA:[],onlyB:[],selectedItem:null,aText:a,bText:b,orderUnverified:orderUnverified};
+  }
+  var chosen=null;
+  pairs.forEach(function(p){ if(p.item===selectedItem) chosen=p; });
+  if(!chosen){
+    /* A reference stub is never the silent default when a real section
+       pair exists; an explicit user pick above is still honoured. */
+    var usable=pairs.filter(function(p){ return !p.a.stub&&!p.b.stub; });
+    var pool=usable.length?usable:pairs;
+    /* Preference order, not just largest: when Item 7 is a stub the next
+       most-compared sections are 1A then 1, and "largest" can be a
+       million-char exhibit bucket that takes minutes to diff. */
+    ["7","1A","1"].forEach(function(want){
+      if(!chosen) pool.forEach(function(p){ if(p.item===want) chosen=p; });
+    });
+    if(!chosen){
+      chosen=pool.slice().sort(function(x,y){
+        return Math.min(y.a.chars,y.b.chars)-Math.min(x.a.chars,x.b.chars);
+      })[0];
+    }
+  }
+  var inB={},inA={};
+  bSecs.forEach(function(s){ inB[s.item]=1; });
+  aSecs.forEach(function(s){ inA[s.item]=1; });
+  return {mode:"sections",swapped:swapped,aDate:aDate,bDate:bDate,orderUnverified:orderUnverified,
+    orderAnomaly:aSecs.concat(bSecs).filter(function(x){ return x.orderAnomaly; })
+      .map(function(x){ return x.item; })
+      .filter(function(v,i,arr){ return arr.indexOf(v)===i; }),
+    pairs:pairs.map(function(p){
+      return {item:p.item,title:p.title,aChars:p.a.chars,bChars:p.b.chars,
+        aStub:!!p.a.stub,bStub:!!p.b.stub};
+    }),
+    onlyA:aSecs.filter(function(s){ return !inB[s.item]; }).map(function(s){ return s.item; }),
+    onlyB:bSecs.filter(function(s){ return !inA[s.item]; }).map(function(s){ return s.item; }),
+    selectedItem:chosen.item,aText:chosen.a.text,bText:chosen.b.text};
 }
 var DEMO_A=[
 "Item 1A. Risk Factors",
@@ -573,7 +1374,7 @@ var DEMO_B=[
 if (typeof document !== "undefined") {
 (function(){
   var $=function(id){ return document.getElementById(id); };
-  var lastResult=null, curChg=-1;
+  var lastResult=null, curChg=-1, selectedItem=null, lastMeta=null;
   var DIST_COLORS=["#0f3d3e","#c9a227","#3a6ea5","#8e44ad","#c0392b","#1e7d46","#d35400","#5b6478"];
   function banner(html,cls){
     var b=$("banner"); b.innerHTML=html; b.className="banner show "+cls;
@@ -612,6 +1413,7 @@ if (typeof document !== "undefined") {
     var d=diffHtml(p.a.text,p.b.text,false);
     var tags="";
     if(p.a.num||p.b.num) tags+='<span class="tag num">NUMBER</span>';
+    if(p.heading) tags+='<span class="tag moved">HEADING</span>';
     if(p.moved) tags+='<span class="tag moved">MOVED</span>';
     if(extraTag) tags+=extraTag;
     var who=(p.moved?esc(p.a.section)+" &#8594; "+esc(p.b.section):esc(p.b.section));
@@ -622,7 +1424,21 @@ if (typeof document !== "undefined") {
     var html='<h2 class="sec">Redline <span class="cnt">this period, in document order; gone sentences reinserted at their original position</span></h2><div id="redline">';
     var lastSec=null;
     res.redline.forEach(function(block){
-      if(block.section!==lastSec){ html+='<div class="rl-sec" id="rlsec-'+slugify(block.section)+'">'+esc(block.section)+"</div>"; lastSec=block.section; }
+      if(block.section!==lastSec){
+        if(block.headingPair){
+          var hp=block.headingPair;
+          html+='<div class="rl-sec" id="rlsec-'+slugify(block.section)+'"><span class="chg" id="rl-'+hp.auditId+'">'+diffHtml(hp.a.text,hp.b.text,true)+'</span> <span class="tag moved">HEADING</span><a class="anchor" data-audit="'+hp.auditId+'" title="See in Audit view">&#167;</a></div>';
+        } else if(block.headingAdded){
+          var ha2=block.headingAdded;
+          html+='<div class="rl-sec" id="rlsec-'+slugify(block.section)+'"><span class="rl-new chg" id="rl-'+ha2.auditId+'">'+esc(ha2.text)+'</span> <span class="tag new">HEADING NEW</span><a class="anchor" data-audit="'+ha2.auditId+'" title="See in Audit view">&#167;</a></div>';
+        } else if(block.headingGone){
+          var hg2=block.headingGone;
+          html+='<div class="rl-sec" id="rlsec-'+slugify(block.section)+'"><span class="rl-goneblock chg" id="rl-'+hg2.auditId+'"><span class="glab">HEADING GONE</span>'+esc(hg2.text)+'</span><a class="anchor" data-audit="'+hg2.auditId+'" title="See in Audit view">&#167;</a></div>';
+        } else {
+          html+='<div class="rl-sec" id="rlsec-'+slugify(block.section)+'">'+esc(block.section)+"</div>";
+        }
+        lastSec=block.section;
+      }
       var hasChg=block.items.some(function(it){ return it.type!=="same"; });
       html+='<p class="rl-para'+(hasChg?"":" para-nochg")+'">';
       var parts=[];
@@ -664,10 +1480,10 @@ if (typeof document !== "undefined") {
     });
     html+='<h2 class="sec">Gone <span class="cnt">'+c.gone+' — said last period, not said now</span></h2>';
     if(!res.gone.length) html+='<p class="note">None.</p>';
-    res.gone.forEach(function(s){ html+='<div class="sent" id="'+s.auditId+'">'+esc(s.text)+jumpLink(s.auditId)+"</div>"; });
+    res.gone.forEach(function(s){ html+='<div class="sent" id="'+s.auditId+'">'+(s.heading?'<span class="tag moved">HEADING</span> ':"")+esc(s.text)+jumpLink(s.auditId)+"</div>"; });
     html+='<h2 class="sec">New <span class="cnt">'+c.added+' — said now, not said last period</span></h2>';
     if(!res.added.length) html+='<p class="note">None.</p>';
-    res.added.forEach(function(s){ html+='<div class="sent" id="'+s.auditId+'">'+esc(s.text)+jumpLink(s.auditId)+"</div>"; });
+    res.added.forEach(function(s){ html+='<div class="sent" id="'+s.auditId+'">'+(s.heading?'<span class="tag moved">HEADING</span> ':"")+esc(s.text)+jumpLink(s.auditId)+"</div>"; });
     if(res.drawer.length){
       html+='<details class="drawer"><summary>Boilerplate set aside ('+res.drawer.length+") — filing boilerplate, excluded from the four groups</summary>";
       res.drawer.forEach(function(d){
@@ -711,16 +1527,90 @@ if (typeof document !== "undefined") {
     $("tab-redline").classList.toggle("on",v==="redline");
     $("tab-audit").classList.toggle("on",v==="audit");
   }
-  function run(){
+  function renderSecbar(plan){
+    var bar=$("secbar");
+    if(plan.mode!=="sections"){ bar.className="hidden"; bar.innerHTML=""; return; }
+    var opts=plan.pairs.map(function(p){
+      return '<option value="'+p.item+'"'+(p.item===plan.selectedItem?" selected":"")+">Item "+p.item+(p.title?" — "+esc(p.title):"")+" ("+p.aChars.toLocaleString()+" vs "+p.bChars.toLocaleString()+" chars)"+((p.aStub||p.bStub)?" — reference stub":"")+"</option>";
+    }).join("");
+    var missing="";
+    if(plan.onlyA.length) missing+=" Item "+plan.onlyA.join(", Item ")+" found only on the left.";
+    if(plan.onlyB.length) missing+=" Item "+plan.onlyB.join(", Item ")+" found only on the right.";
+    var sel=null;
+    plan.pairs.forEach(function(p){ if(p.item===plan.selectedItem) sel=p; });
+    if(sel&&(sel.aStub||sel.bStub)) missing+=" Item "+sel.item+" is a reference stub here — it only points to pages elsewhere in the filing, so there is little to compare.";
+    bar.className="";
+    bar.innerHTML="<strong>Whole filing detected.</strong> Comparing section: <select id=\"secsel\">"+opts+"</select>"+esc(missing);
+    $("secsel").addEventListener("change",function(){ run(this.value); });
+  }
+  function hideExport(){
+    $("exportbar").classList.add("hidden");
+    $("printhead").innerHTML=""; lastMeta=null;
+  }
+  function refreshPrintHead(){
+    if(!lastResult||lastResult.status!=="done"||!lastMeta){ $("printhead").innerHTML=""; return; }
+    var c=lastResult.counts;
+    $("printhead").innerHTML='<div class="pt">Filing Diff v1.3.3 — '+
+      esc(lastMeta.title||"Untitled comparison")+'</div><div class="pm">Generated '+
+      esc(reportDateText({date:new Date()}))+' · Generated locally — nothing was uploaded.<br>'+
+      'Section compared: '+esc(reportSectionText(lastMeta))+'<br>'+
+      c.changed+" changed · "+c.gone+" gone · "+c.added+" added · "+c.numbers+
+      " number sentences · "+c.same+" unchanged · "+c.moved+" moved · "+
+      lastResult.drawer.length+" boilerplate set aside</div>";
+  }
+  function exportMeta(){
+    var m={},k;
+    for(k in lastMeta) m[k]=lastMeta[k];
+    m.date=new Date();
+    return m;
+  }
+  function downloadText(filename,text,mime){
+    var blob=new Blob([text],{type:mime});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+  }
+  function copyText(text,done,fail){
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      var ok=false;
+      try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+      document.body.removeChild(ta);
+      if(ok) done(); else fail();
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    } else fallback();
+  }
+  function run(selItem){
     hideBanner();
-    var res=compareFilings($("ta").value,$("tb").value);
+    var rawA=$("ta").value, rawB=$("tb").value, note="";
+    var ord=orderByDate(prepareInputText(rawA),prepareInputText(rawB));
+    if(ord.swapped){
+      $("ta").value=rawB; $("tb").value=rawA;
+      var ia=$("info-a").textContent; $("info-a").textContent=$("info-b").textContent; $("info-b").textContent=ia;
+      note="The cover dates ("+ord.aDate.label+" on the left, "+ord.bDate.label+" on the right) showed the filings were in the wrong order, so the two sides have been swapped: earlier on the left, later on the right. ";
+      rawA=$("ta").value; rawB=$("tb").value;
+    }
+    var plan=planComparison(rawA,rawB,selItem||selectedItem);
+    selectedItem=plan.selectedItem;
+    renderSecbar(plan);
+    if(plan.mode==="sections") note+="Sections were aligned by Item number; switch the section above to compare another pair. ";
+    if(plan.orderAnomaly&&plan.orderAnomaly.length) note+="Item "+plan.orderAnomaly.join(", Item ")+" appears out of the usual order in one filing; it was paired anyway. ";
+    if(plan.orderUnverified&&!ord.swapped) note+="Cover dates were not recognised on both sides, so the left/right order was not verified — earlier filing on the left, later on the right.";
+    $("inputnote").textContent=note;
+    var res=compareFilings(plan.aText,plan.bText);
     lastResult=res; curChg=-1;
     if(res.status==="empty"){
-      $("ovwrap").classList.add("hidden"); $("out").innerHTML=""; $("sumcard").classList.add("hidden");
+      $("ovwrap").classList.add("hidden"); $("out").innerHTML=""; $("sumcard").classList.add("hidden"); hideExport();
       banner('<span class="big">Nothing to compare yet.</span> Paste at least one filing section.',"grey"); return;
     }
     if(res.status==="single"){
-      $("ovwrap").classList.add("hidden"); $("sumcard").classList.add("hidden");
+      $("ovwrap").classList.add("hidden"); $("sumcard").classList.add("hidden"); hideExport();
       banner('<span class="big">Single mode.</span> Showing the sentence list of the '+res.which+' text only.',"grey");
       $("out").innerHTML=renderSingle(res); return;
     }
@@ -734,6 +1624,18 @@ if (typeof document !== "undefined") {
     $("navct").textContent=chgEls().length?("0/"+chgEls().length):"0/0";
     var sum=buildSummary(res,$("title").value.trim());
     $("sumtext").textContent=sum; $("sumcard").classList.remove("hidden");
+    var selPair=null;
+    plan.pairs.forEach(function(p){ if(p.item===plan.selectedItem) selPair=p; });
+    lastMeta={title:$("title").value.trim(),mode:plan.mode,selectedItem:plan.selectedItem,
+      sectionLabel:(plan.mode==="sections"&&selPair)?
+        ("Item "+selPair.item+(selPair.title?" — "+selPair.title:"")):
+        "Whole text (no section alignment)",
+      aStub:selPair?!!selPair.aStub:false,bStub:selPair?!!selPair.bStub:false,
+      aDateLabel:plan.aDate?plan.aDate.label:null,
+      bDateLabel:plan.bDate?plan.bDate.label:null};
+    $("exportbar").classList.remove("hidden");
+    $("exportnote").textContent="Generated locally — nothing was uploaded.";
+    refreshPrintHead();
     Array.prototype.forEach.call(document.querySelectorAll("a.anchor[data-audit]"),function(a){
       a.addEventListener("click",function(){
         switchView("audit");
@@ -757,16 +1659,54 @@ if (typeof document !== "undefined") {
       });
     });
   }
-  $("go").addEventListener("click",run);
+  $("go").addEventListener("click",function(){ run(); });
   $("demo").addEventListener("click",function(){
-    $("ta").value=DEMO_A; $("tb").value=DEMO_B;
+    $("ta").value=DEMO_A; $("tb").value=DEMO_B; selectedItem=null;
+    $("info-a").textContent="or drop a .txt / .htm file on the box";
+    $("info-b").textContent="or drop a .txt / .htm file on the box";
     if(!$("title").value) $("title").value="NorthPeak 10-K FY2024 vs FY2025, Item 1A";
     run();
   });
   $("clear").addEventListener("click",function(){
-    $("ta").value=""; $("tb").value=""; $("title").value=""; $("out").innerHTML="";
-    $("ovwrap").classList.add("hidden"); $("sumcard").classList.add("hidden"); hideBanner(); lastResult=null;
+    $("ta").value=""; $("tb").value=""; $("title").value=""; $("out").innerHTML=""; selectedItem=null;
+    $("info-a").textContent="or drop a .txt / .htm file on the box";
+    $("info-b").textContent="or drop a .txt / .htm file on the box";
+    $("secbar").className="hidden"; $("secbar").innerHTML=""; $("inputnote").textContent="";
+    $("ovwrap").classList.add("hidden"); $("sumcard").classList.add("hidden"); hideBanner(); lastResult=null; hideExport();
   });
+  function wireSide(taId,openId,fileId,infoId){
+    var ta=$(taId),fi=$(fileId),info=$(infoId);
+    $(openId).addEventListener("click",function(){ fi.click(); });
+    function loadFile(file){
+      if(!file) return;
+      var reader=new FileReader();
+      reader.onload=function(){
+        var raw=String(reader.result||"");
+        var wasHtml=/\.html?$/i.test(file.name)||isHtmlText(raw);
+        var text=prepareInputText(raw,file.name);
+        ta.value=text; selectedItem=null;
+        info.textContent=file.name+" · "+text.length.toLocaleString()+" characters"+(wasHtml?" · HTML converted to text":"");
+      };
+      reader.onerror=function(){ info.textContent="Could not read "+file.name+"."; };
+      reader.readAsText(file);
+    }
+    fi.addEventListener("change",function(){ loadFile(fi.files&&fi.files[0]); fi.value=""; });
+    ta.addEventListener("dragover",function(e){ e.preventDefault(); ta.classList.add("dragover"); });
+    ta.addEventListener("dragleave",function(){ ta.classList.remove("dragover"); });
+    ta.addEventListener("drop",function(e){
+      e.preventDefault(); ta.classList.remove("dragover");
+      var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(f) loadFile(f);
+    });
+    ta.addEventListener("input",function(){
+      selectedItem=null;
+      info.textContent=ta.value.length?ta.value.length.toLocaleString()+" characters":"or drop a .txt / .htm file on the box";
+    });
+  }
+  wireSide("ta","open-a","file-a","info-a");
+  wireSide("tb","open-b","file-b","info-b");
+  document.addEventListener("dragover",function(e){ e.preventDefault(); });
+  document.addEventListener("drop",function(e){ e.preventDefault(); });
   $("tab-redline").addEventListener("click",function(){ switchView("redline"); });
   $("tab-audit").addEventListener("click",function(){ switchView("audit"); });
   $("prevchg").addEventListener("click",function(){ switchView("redline"); navTo(curChg-1); });
@@ -777,6 +1717,45 @@ if (typeof document !== "undefined") {
     function done(){ $("copysum").textContent="Copied"; setTimeout(function(){ $("copysum").textContent="Copy summary"; },1200); }
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done,done); } else { done(); }
   });
+  function exportReady(){
+    return !!(lastResult&&lastResult.status==="done"&&lastMeta);
+  }
+  $("copy-md").addEventListener("click",function(){
+    if(!exportReady()) return;
+    copyText(buildMarkdownReport(lastResult,exportMeta()),
+      function(){ $("exportnote").textContent="Markdown copied."; },
+      function(){ $("exportnote").textContent="Copy failed — use Download .md instead."; });
+  });
+  $("dl-md").addEventListener("click",function(){
+    if(!exportReady()) return;
+    var meta=exportMeta();
+    downloadText(reportFilename("md",meta.date),
+      buildMarkdownReport(lastResult,meta),"text/markdown;charset=utf-8");
+    $("exportnote").textContent="Markdown downloaded.";
+  });
+  $("dl-csv").addEventListener("click",function(){
+    if(!exportReady()) return;
+    downloadText(reportFilename("csv",new Date()),
+      "\ufeff"+buildCsvReport(lastResult),"text/csv;charset=utf-8"); /* BOM: Excel UTF-8 */
+    $("exportnote").textContent="CSV downloaded.";
+  });
+  $("print-report").addEventListener("click",function(){
+    if(!exportReady()) return;
+    refreshPrintHead(); window.print();
+  });
+  window.addEventListener("beforeprint",function(){
+    refreshPrintHead();
+    document.querySelectorAll("#out details").forEach(function(d){
+      if(d.dataset.wasOpen===undefined) d.dataset.wasOpen=d.open?"1":"";
+      d.open=true;
+    });
+  });
+  window.addEventListener("afterprint",function(){
+    document.querySelectorAll("#out details").forEach(function(d){
+      d.open=!!d.dataset.wasOpen;
+      delete d.dataset.wasOpen;
+    });
+  });
   document.addEventListener("keydown",function(e){
     if(!lastResult||lastResult.status!=="done") return;
     var tag=(document.activeElement&&document.activeElement.tagName)||"";
@@ -785,6 +1764,7 @@ if (typeof document !== "undefined") {
     if(e.key==="k"||e.key==="K"){ switchView("redline"); navTo(curChg-1); }
   });
 })();
+console.log("Filing Diff v1.3.3 · MiaoBuilds · English edition of KWSCB-7F3A");
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
@@ -793,11 +1773,16 @@ if (typeof module !== "undefined" && module.exports) {
     toks: toks,
     sim: sim,
     normText: normText,
+    canonText: canonText,
+    sameText: sameText,
     slugify: slugify,
     extractSignalNumbers: extractSignalNumbers,
     hasSignalNumber: hasSignalNumber,
     numChanges: numChanges,
     numChangeText: numChangeText,
+    timeToks: timeToks,
+    spelledToks: spelledToks,
+    pairNumExtra: pairNumExtra,
     isPureXref: isPureXref,
     xrefPair: xrefPair,
     boilerReason: boilerReason,
@@ -805,8 +1790,23 @@ if (typeof module !== "undefined" && module.exports) {
     wordDiffMerged: wordDiffMerged,
     alignOrdered: alignOrdered,
     compareFilings: compareFilings,
+    decodeEntities: decodeEntities,
+    isHtmlText: isHtmlText,
+    stripHtmlToText: stripHtmlToText,
+    prepareInputText: prepareInputText,
+    itemHeadingInfo: itemHeadingInfo,
+    isStubSection: isStubSection,
+    detectSections: detectSections,
+    alignSections: alignSections,
+    detectFilingDate: detectFilingDate,
+    orderByDate: orderByDate,
+    planComparison: planComparison,
     buildRedline: buildRedline,
     buildSummary: buildSummary,
+    buildMarkdownReport: buildMarkdownReport,
+    buildCsvReport: buildCsvReport,
+    reportFilename: reportFilename,
+    csvEscape: csvEscape,
     DEMO_A: DEMO_A,
     DEMO_B: DEMO_B
   };
