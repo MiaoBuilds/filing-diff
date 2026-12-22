@@ -43,4 +43,4 @@ jobs:
           printf '%b\n' "$NOTES" > /tmp/notes.md
           gh release create "$TAG" "$ASSET" --title "$TITLE" --notes-file /tmp/notes.md --latest --target "$GITHUB_SHA"
       - name: Read back
-        run: gh release view "$TAG" --json tagName,name,isLatest,assets,url
+        run: gh release view "$TAG" --json tagName,name,isDraft,assets,url
