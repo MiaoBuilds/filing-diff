@@ -1,0 +1,46 @@
+name: Release Filing Diff
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag, e.g. v1.3.3 (must not exist)"
+        required: true
+        type: string
+      title:
+        description: "Release title"
+        required: true
+        type: string
+      notes:
+        description: "Release notes (use literal \n for line breaks)"
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      TITLE: ${{ inputs.title }}
+      NOTES: ${{ inputs.notes }}
+      ASSET: filing-diff-en.html
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard - tag format, tag/release absent, asset version matches
+        run: |
+          echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Bad tag format"; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then echo "Tag $TAG already exists"; exit 1; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Release $TAG already exists"; exit 1; fi
+          test -s "$ASSET" || { echo "Asset $ASSET missing/empty"; exit 1; }
+          grep -q "${TAG#v}" "$ASSET" || { echo "Version ${TAG#v} not found in $ASSET - stale HTML?"; exit 1; }
+          sha256sum "$ASSET"; wc -c "$ASSET"
+      - name: Create release (Latest, single asset)
+        run: |
+          printf '%b\n' "$NOTES" > /tmp/notes.md
+          gh release create "$TAG" "$ASSET" --title "$TITLE" --notes-file /tmp/notes.md --latest --target "$GITHUB_SHA"
+      - name: Read back
+        run: gh release view "$TAG" --json tagName,name,isLatest,assets,url
